@@ -1,0 +1,229 @@
+论文与 Lean 证明导读
+
+A sharp bound on the number of cycle lengths in Hamiltonian graphs
+Chengli Li, Gexin Yu and Bo Zhou
+
+两条主定理和十四条引理的逐项索引见 PAPER_LEAN_MAP.md。verification/coverage.txt 给出论文页码、原稿行号、Lean 声明和公理依赖。
+
+复核时先执行 python3 scripts/verify.py --source-only，再按 README.md 的说明安装依赖并执行完整检查。
+
+## 已验证的主要结论
+
+所有声明都在 CycleLengths 命名空间内。图使用 mathlib 的 SimpleGraph。长度取边数，圈要求 Walk.IsCycle，路要求 Walk.IsPath。通过固定编号描述路径的方向，反向编号允许选另一端。线性下界用存在正整数 D 使 n ≤ D 乘以长度数来表述，等价于取 c = 1/D。
+
+| 原文 | Lean 声明或模块 | 验证范围 |
+|---|---|---|
+| 引理 2.1 | lemma2_1，Linear.lean | 以两个不相交的 Segment 表述链接，任取第一条路上一端对应编号 0。每个不同的首端选一条链接。 |
+| 引理 2.2 | lemma2_2，Linear.lean 与 FromLinks.lean | 任意路的弦端点数与不同节省量的线性估计。 |
+| 引理 3.3 | Shorten.lemma3_3、lemma3_3_full | 具体的路径列表和原弦见证，含全分区、原弦子集及全部定量误差。 |
+| 引理 4.1 | lemma4_1 | 对任意指定的 Hamilton 圈，定量给出边不交三边弧数。 |
+| 定理 2 | theorem2 | 对充分大的 n，圈长数至少为 ⌈n/6⌉+3。没有稳定性或其他补充前提。 |
+| 定理 1 | theorem1、linear_real | 前者给正整数分母，后者给实常数。第 2 节的证明独立于定理 2。 |
+| 指定边加强版 | prescribed | 对任意给定的边，through 要求圈的边表包含该边。 |
+| 两个平方根推论 | spacing_prescribed | 在长度为上取整平方根的区间内，以及两两间距至少为上取整平方根时，均有平方根量级的下界。 |
+| 引理 3.1 | lemma3_1_path，RingOrder.lemma3_1_cycle | 线性及环形区间覆盖和短圈结论。 |
+| 引理 3.4 | Segment.lemma3_4 | 按节省量的最大公因数分类。 |
+| 引理 3.5 | Links.Tracks.lemma3_5 | 两个区间上的两条结论，第二条保留向下取整后的加强界。 |
+| 引理 3.6 | lemma3_6 | 证明推广至任意有限交换群。 |
+| 引理 3.6 后的和集 | Dense.interval_sum | 密度下界为 1/g 时 C 取 16g²，包含公因数 d 的缩放和还原。 |
+| 区间计数 | Budget.split、trim、surplus、spaced | 修剪、分割和两条带常数的计数不等式。 |
+| 引理 3.7 | Mesh.subdivision | 实数参数和上下取整的网格，例外位置集的大小满足给定界。 |
+| 引理 3.7 后的均匀性 | Raise.uniform | 对整块区间的例外总量和每块长度给出同时有效的界。 |
+| 引理 3.8 的局部估计 | Raise.one_step、two_steps | 单次加法保留常数 5，连续两次平移后得到密度增益或奇偶类的缺项上界。 |
+| 引理 3.8 的叶子与窗口 | Raise.halves、Supply.window、Across.paired | 两侧都能选到所需的剩余类和公因数，且两次平移合计模 d 等于负二。 |
+| 引理 3.8 | Raise.lemma3_8、lemma3_8_integer、star_estimate、choose_parameters | 区间分割及求和，含参数的选取、有界性和取整误差。 |
+| 引理 3.2 中标记星的绕行 | Segment.shortest、detours、Suffix.attainable、MarkedCell.savings | 最短后段避开其他中心，每个和都由一条简单路实现，并把单块估计用于实际节省量集合。 |
+| 引理 3.2 中标记星的总贡献 | Segment.marked_credit | 在 Reserve 给出的子路节省量估计下，汇总同向叶子，包含裁剪、重叠、标记中心、低密度和均匀分割的全部误差。 |
+| 引理 3.2 中模数为 1、2 的单区间 | EvenSums.Mixed.all、Segment.Chain.reserve | 从每个区间的局部节省量集合推出所有子路的偶数节省量和缺项界。 |
+| 引理 3.2 中的全部单区间 | Segment.nu_sum、Singles.process | 单区间的三边弧数之和、累积偶数节省量、间距至少 3 的记录值及两个计数界。 |
+| 引理 3.2 成对区间的计数 | Paired.middle、choose、Specs.payment、Run.account | 分公因数预留，等差数列中项的同时选择，填充剩余类，平移和裁剪。Run 中的路径实现条件从原图路径构造得到。 |
+| 引理 3.2 的合并 | Budget.overall、Segment.Batch.budget | 在成对区间满足 Account 的条件下，任意有限族的总计数和两条带误差的结论。 |
+| 引理 3.2 的路径拼接 | Segment.through_save、wrap、Sheet.Valid.enclose、Band.build、Layout.process | 连接的路、交换两端的双路、组内前缀和、嵌套组、左右相邻的组。 |
+| 引理 3.2 | Segment.count_finite、lemma3_2 | 同时得到两条估计，误差至多为路的阶除以任意指定正整数 d，向下取整。 |
+| 两弦及四弦变换 | Shorten.switch_two、switch_four、Four.move、Four.formula、alternating_groups | 在原图中逐项验证换弦后顶点顺序、端点、相邻性、简单性和删除位置。 |
+| 引理 3.3 的路径长度计数 | Shorten.Reroute.combine、longer、longer_paths | 新旧路的长度区间分离。从部分和与预留集合的平移估计推出长路计数。 |
+| 引理 3.11 的局部长度与加法 | Shorten.two_intersection、two_second、five、Links.Tracks.three_turn、unit_difference | 四项恒等式和单调三链接的简单路构造，得出两个差的和等于 2 的充分条件。 |
+| 引理 3.11 的连续平移和增长 | Shorten.diameter、short_word、smooth_of_small、smooth_growth | 每第三层的邻域不交，步数上界，平移差的次可加性以及预留过程的步数界。 |
+| 缩短时的顶点和边 | Stars.orient、Shorten.vertex_cost、edge_cost、Arrows.line、rounding | 星的定向、顶点与箭头损失、符号编号的双射、切开顶点时的取整损失。 |
+| 引理 3.10 的局部不等式 | Shorten.necessary、delta_union、branch、delta_perturb | 删除总量下界、并集展开、分支不等式和端点调整误差。 |
+| 引理 3.10 的分块 | Mesh.refine_line、Shorten.block_contrast | 兼顾密度和跨度的网格，例外位置连通段数，以及 D、E 两类块的区间估计。 |
+| 两个观察中的矩形切分 | Shorten.Matching.trim、Across.cleave、trimmed_boxes | 利用两端符号构成匹配计算切点附近的损失，切分同一矩形后各方格的两种投影分别有序且留有间隔，总数不超过两倍切点数加原矩形数。 |
+| 引理 3.11 中寻找三元组 | Shorten.bad_choices、ten、mixed_cells、unique_target、select_order | 768 个格的覆盖，混合目标的排除，十点交替序列产生五组，秩稳定的尺度及近似有序性。 |
+| 引理 3.11 的网格和可用箭头 | Shorten.two_meshes、Plan.sort、Plan.finite_choice | 从重叠矩形到投影不交的两次切分，网格参数的依赖关系，筛选和损失总计。 |
+| 引理 3.11 的几何二择 | Shorten.find_triples、StartSet.distances、StartSet.word | 直接从箭头的尾和头的符号序列出发，得到 BoxPacking 或五组结构和起点集合。由基本距离可实现的条件推出短平移表示的显式界。 |
+| 引理 3.11 的选择相容性 | Shorten.Vary.extract、twist_connect、Choices.extend | 三种旋转与四种链接次序，已有选择与新三元组的节省量和集都对应原图中的简单路。 |
+| 引理 3.11 的局部三段路 | Shorten.Ribbon.direct、Offers.intersection、Offers.target_side、Box.count、Box.unit | 使用真实简单路，在给定三段的位置与端点条件下验证距离恒等式、线性长度数与步长 2。 |
+| 引理 3.9 | Arrangement.lemma3_9、RegularData.full | 符号排列转换为实际路径，保留边集并补齐分割，控制区间数、阶数、损失和分组数。 |
+| 引理 3.10 | Shorten.lemma3_10 | 由不存在满足代价界的换路推出 Packed，阈值独立于弦的分布。 |
+| 引理 3.11 | Shorten.lemma3_11 | 矩形排列或带有平移估计的三元组族。 |
+| 第 4 节 | RingOrder.sharp_of_many、theorem2_of_stability、theorem2 | 三边弧打包由 lemma4_1 提供，随后消去稳定性前提。 |
+| 定理 2 的最优性 | Example.any_contractions、Example.sharp_family、exact_minimum | 任取至多五条连接边收缩，证明准确圈谱并合并上下界。 |
+| 平均度例子 | Example.subdivision、Example.average_example | 阶、边数、平均度、所有圈长的两个区间及平方根量级。 |
+
+在原稿第 348 行的四倍界处，Segment.quarter 用互不重叠的区间实现节省量，得到同一不等式。引理 2.1 的形式化用强归纳替代极小比值的极限论证。Rectangles 通过二分选取四个矩形。Blocks 证明按最长逆序块筛选后保留至少三分之一。Tracks、Extend、Sweep、Crop 实现区间拼接和端点变换。BlockCount、Accumulate、Ascending 处理同序情形。Transit、Differences、ChainDiff、Descending 处理逆序情形。对两种绕行方向的长度变化作和可以消去坐标差，所以无需对两坐标模三分类。
+
+引理 3.5 由两个顶点不交的 Segment 组成 Tracks。Twin 记录不相交的两条简单路，Pair 允许初端与末端交换配对。costs 记录两条路合计的节省量。严格逆序块通过交替分列处理共用端点。只有一个剩余类时，Connector 给出辅助路，Projection 证明使用新增路的任意简单路在原图内留下两条不交的路。多个剩余类时，Erasure 记录去掉的内部顶点以及幸存顶点的次序。LinkMod 和 Surviving 分别证明所需同余和计数。
+
+### 形式化中的取舍
+
+引理 3.8 采用可任意趋近于零的精度 1/k，保留原稿的误差量级，图论应用只需要这一族精度。引理 3.9 至 3.11 共享的 Packed 在补齐后的符号序列上记录分离的矩形与短箭。它和原文先在顶点上给出完整 packing 的做法，安排转换步骤的位置不同。lemma3_10 和 lemma3_11 输出符号数据，lemma3_9 和 RegularData.full 再给出顶点区间。三条引理应作为这条组合推理核对。工程未另行断言任意一份按原稿非形式定义写出的 packing 与 Packed 双向等价。
+
+原文在缩短一节临时连接路径两端。形式化保留有向的首尾编号，并要求改变后的列表仍从原首点到原末点。这样即使首尾本来相邻，也不会把临时边重复用作路径的一部分。对于两弦和四弦操作，Stalled 中都按四条弦收费。两弦时这给出了保守上界。存在这样的换路即可执行，若不存在则由 lemma3_10 得到排列。
+
+### 引理 3.8 的常数和坐标
+
+取 ε = 1/k，其中 k ≥ 11。按原稿取 D = 4k、e = 100Dk、β = 1/e、M = e! 和 L = 1000mk。choose_parameters 选取 K，随后才能给定外层区间 J 和叶子集合。refinement K L 给出 1/τ。cutoff 给出 J 的充分长度。中段 [x,y) 的大小为 W = N − 2⌈N/k⌉。用 w = y − 1 − p 给叶子 p 编号后，原稿的节省量 c − p 等于 o + w，其中 o = c − y + 1。用于图时 o 本身为非负整数。IntegerCredit 与 IntegerCell 另行证明了任意 c∈ℤ 的版本。TilingZ 将分区的并集逐点等同于 c−[y−W,y)，并证明各部分为整数区间、互不相交。translate_credit 验证平移只可能交换两个奇偶类，在允许增加元素时计数下界仍成立。lemma3_8_integer 的 S 可为任意整数集合。
+
+左右两侧分别只取靠近分界点的 Q = ⌊N/(4mk)⌋ 个位置，并在左侧跳过紧邻分界点的一个位置。这样所有实际采用的节省量都是非负的。缩小可用叶子集仍然足以得到下界。star_estimate 得到 k 倍叶子数至多为 k 倍各块 credit 之和再加 (m+3)N + 2k。Slots 记录区间不交，allocate 证明存在所需布局。MarkedCell.savings 将同一结论应用于完整的 Segment.savings 集合，无需另外假定和集能够实现。
+
+### 引理 3.2 中标记星的计数
+
+设路长为 n，阶为 n+1。Earlier 记录每个标记中心左侧的叶子，Reserve 记录由单区间提供的累积节省量 A 及整数误差 B。给定正整数 d 和标记中心数上界 m，marked_credit 给出仅依赖 d 和 m 的常数 t 和 N。路的阶至少为 N 时，在 [A(n),n) 中找到至多 t 个不交区间，credit 之和加 ⌊(n+1)/d⌋ + t(B+1) 足以计入这些叶子。证明在每个节省量区间的左端裁去 3B+2 个位置。中段对应区间取原稿整体右移一个单位的端点，误差已计入估计。对小 A 情形，把累积量截到 2h+B 后按位置对增量求和，其中 h 是外层网格的区间长度上界。
+
+### 单区间计数
+
+Singles.process 设区间阶至多为 h，取正整数 b，D 来自引理 2.2。低密度区间的损失至多为区间数乘以 ⌊h/b⌋。对其余公因数为 1 或 2 的区间使用累积量，对公因数大于 2 的区间选择间距至少 3 的节省量。Batch 记录最后选出的各段简单路以及计数不等式。误差 singleError 中的 slack 对固定 b 和 D 至多随 h 线性增长。
+
+### 成对区间的计算
+
+给定 b 和引理 3.5 的常数 c，取 g = bc。每个公因数最多预留 g(32g²+6) 对。局部节省量个数足够多时，利用集合的最大元累加给出等差数列的长度，选定中间项，并证明在任一后续区间对中能在同一剩余类内平移。每个保留下来的区间对自身的固定节省量为零，其前后的可用位置不交。每个区间对的计数误差为 ⌊h/b⌋+4bc+1，每组另加 (g²(32g²+6)+2)h。Budget.allocate 将每个区间对在检验区间 H 中的贡献限制为其阶和交集中节省量个数的四倍二者中的较小值。跨越两端的损失总共至多 2h。
+
+### 引理 3.2 的使用方式
+
+Segment.Partition 允许用更弱的计数条件表述原稿中的分割。每个单区间内用弦覆盖的顶点数至少为区间中 K 的个数。每一对内用弦或两段间的边覆盖的顶点数至少为这两段中 K 的个数，且两段之间至少有一条边。全部区间对及单区间的计数和至少为 K 的大小。没有必要要求忽略的边不存在。允许的边来自输入图 G。为仅使用指定弦可取含路边和指定弦的子图。
+
+Band 以递归方式表示一组，依次从内向外添加两侧的单区间和一对区间。Layout 的 flat、grow、join、nest 分别对应单区间族、扩大容纳范围、连接分离的区域、在外侧添加一组。这样直接用构造顺序表达组不交错的条件。Sheet.Valid.reach 表达原稿的成对区间长度公式。若新连接给出的节省量小于当前节省量，则沿用当前路。这个选择保证累计节省量不减，结束时至多差 h。
+
+路长为 n，阶为 n+1。左起编号计算中心在右的叶子，右起编号计算中心在左的叶子。Opposite.savings_eq 证明两种编号的完整节省量集合相同。设有 j 个单区间、l 对区间和 g 组，量化条件 suitable 是 N ≤ n+1、T ≤ h、(j+l)h ≤ c(n+1)、T(g+1)h ≤ n+1。对任意正整数 d，阈值 T 和 N 只依赖于 d、标记中心数上界 m 和 c。原稿中的 h 趋向无穷、h=o(n)、区间个数 O(n/h) 和组数 o(n/h) 保证该条件最终成立。没有标记时取两侧叶子族为空。
+
+### 缩短过程中的长度
+
+Shorten.Strip 使用原顶点编号的有序列表。Reroute 要求首尾、相邻性、顶点不重和位置范围均满足原路径约束。dropped 是删去的位置集合。switch_four 将两类链接的方向分别编码为布尔值，允许中间两端交换次序。alternating_groups 验证引理 3.9 所需的 0,5,6,3,4,1,2,7 顺序。
+
+Shorten.Word 把正负平移量用两自然数之差表示。若 D 中每个距离和 1 的两倍都可由两个可选差表示，D 包含于 [0,H] 且 k|D|>2H+1，则每个 0 到 H 之间整数的两倍至多需要 6k 个差。存在的新三元组若能带来较大平移损失，就使选择数增长。smooth_growth 证明在初始选择数至少是 n/c 且每一步至多有 n 个选择值时，至多 6kdc 次之后得到 Smooth。longer 中的双计数保留了奇偶余项，并用偶目标的编号和固定预留值联合证明单射。
+
+### 缩短和分块的坐标
+
+T 是仍能计数的未标记箭尾，f 把箭尾映到箭头。损失包括被删顶点、来自外部而指向被删位置的箭头和被用作路边的弦所带来的损失。位置 i 的顶点符号排在其箭头符号之前。所有符号共 n+|T| 个。于顶点符号之前切分，区间宽度精确等于顶点数与箭头数之和。对给定网格的切点，rounding 控制切开顶点的损失。
+
+π 和 Δ 直接用计数表示，未除以 n。使用有理数参数 ε。令 c = ε/(2(4+ε))。block_contrast 对宽度达到截止值 s 的合格子区间使用密度估计，对短区间用直接计数。D 块内 π ≤ −c 乘以区间宽度再加 2s。E 块内箭头数减顶点数至少为 c 乘以区间宽度再减 2s。
+
+### 寻找三元组及矩形切分
+
+bad_choices 对四个可能方向分别记录以当前三元组为终点的最长序列的前驱数。对不能作中间项的选择，该数小于 4。记录相同的两个选择至少有一项相同，所以每种记录只需取一个代表的三个小格。ten 证明交替序列若含十个点则存在五组，中间一组可用。此处从第零个点开始编号。select_order 在至少 8d 个尺度变化中任选合适的一步，丢弃至多全部箭头的 1/d，使每个小方格的其余点遵守同一近似次序。
+
+Matching 的两个端点坐标分别单射且互不相交。D 为切点集。每个矩形投影在某一坐标轴上穿过的切点数记为 s，对另一轴记为 t。local_squares 用两侧的局部编号之和或一侧反向后的编号之和给出 s+t+1 的上界。trimmed_boxes 对近似误差 b 及额外间距 r 给出的丢弃上界为 3|D|(2(b+r)+1)。
+
+### 引理 3.11 的几何二择
+
+find_triples 对 n 个顶点使用补齐至 2n 的符号序列。给定正整数 d、标记数上界 m 和初始网格分母下界 a，先给出常数 K。仅在此之后指定 n、间距 r、箭头集、标记 M 和排除位置 E。要求 K(2r+1) ≤ 2n 和 d|E| ≤ 2n。BoxPacking 给出长链接组和留待最后切分的短链接。若 k 为最终网格分母，g 为组数，则 d ≤ k ≤ K，d²(g+1)² ≤ k，非空方格数至多 2k+g。允许舍弃的箭头数至多为 18n/d。
+
+另一分支 StartData 给出三个层次的箭头集 A、B、T。A 保留密集的方格，B 从可用箭头中除去最后一层切点附近的箭头，T 为在同一小格有起点的箭头。在同一方格时可用其已有的五组结构。不同方格时，最后一层的小格给出第三组。StartSet.distances 直接从原路的顶点编号构造距离集。若距离的两倍和数值 2 各能用两个差表示，StartSet.word 给出 288d 的平移步数上界。
+
+### 三段路的替换
+
+Vary U L M 允许把路段中的非空预留部分替换成同一集合 U 内的另一非空路段，保持预留部分之外的次序。固定六个端点，把中间一条路除端点外的顶点写成 M。Choices.extend 证明，对于先前的每一种选择，都可以再任取新三元组中同一匹配的一种实现。新的节省量为两者之和。
+
+Ribbon 的 X、Y、Z 都是以原路编号为顶点的简单路。Y 和 Z 从各自连接中间路段的那一端开始编号。若两个链接在 X 上的位置为 a 和 c，在另两段的位置为 b 和 d，则由它们得到的中间路段含端点共 b+d+|a−c|+3 个顶点。用一条矩形内的路径代替某一中间链接时，允许使用所在目标区间中除固定外端外的其余顶点。另一链接在 X 上的位置必须严格在该矩形之外。Box.count 与 Box.unit 使用了两个方向的拼接定理。
+
+## 从符号位置恢复三段区间
+
+Sites 和 Windows 把每个符号还原到原顶点。若每个顶点至多收到 r 支箭，避开切点半径 r 的邻域后，符号与相应顶点在同一个细格内。任一由整格组成的区间，若包含所选端点，则其顶点集合连续，不含标记，不遇旧预留集合，宽度至多为粗格宽加 r。此处 Guard 要求不含标记的连续区间只要有一个顶点在旧预留集合外，整段就都在外面。
+
+Patterns、RealFrame 将五组链接中的第三组扩展为两个完整矩形。Intact、PhaseOrder 证明原图尚未使用的连续区间在当前路上仍连续，任意两点距离保持，允许方向反转和两类链接互换。PortChoice、OuterTips 选取第一、第五组各一条外侧链接。另两条未用外侧链接在 Y、Z 上的端点给出了中间路段的两个锚点。第二和第四组每类各保留一条链接，分别位于两个矩形的左边和右边。
+
+## 加入一个三元组
+
+Intervals 按六个端点的位置切开当前路径。CroppedArm、Outlets 和 OutletBounds 将三段区间按所需方向编号并落实链接。Display.same、Display.cross 给出同类、异类和目标端点的两倍距离。Display.count 和 Display.unit 使用两侧链接夹住整个矩形。
+
+ChordGraph 在原路编号上仅允许原路边和指定弦集，Reroute.real 将路径送回实际图。Baseline 证明默认选择只需新增至多四条弦。Neighbors 验证所有换路次序都保留预留区间外的相邻关系。Guarded 在每一新段至多增加两个边界标记。
+
+Stock 存储当前默认路、标记、预留集、允许弦和可选节省量。Added 记录一次实际加入的三元组及其路径和选择。Added.sound 证明选择相互独立，节省量以集合加法相加，原有不变量保持。EnlargeStock 的 Prepared.add 把几何分组转换为一次这样的操作。
+
+## 引理 3.11 的一致有限版本
+
+SmoothStock.lean 中的 lemma3_11 给定正整数 d 和标记数上界 m，先选出 K。记 N 为原路顶点数，Lean 声明中 N=n+1。每个顶点至多收到 r 支箭，只要 K(r+1)≤N，就有 Packed 或 Reservoir。Packed 是符号行上的矩形排列与短箭数据，向原路顶点划分的转换归入引理 3.9 的工作。Reservoir 具有以下性质。
+
+* Built 记录至多 K 次操作，每一步均为 Added。三个区间与旧预留集合及标记不交，新增标记至多六个，默认路径新增弦至多四条。
+* 预留总符号宽度至多 N/d，可选节省量数至少 N/K。Reservoir.apply 在原图上给出默认简单路以及所有可选节省量的简单路。每次操作的完整可选集合与之前的集合相加，因此覆盖每个独立组合。
+* 对每个非负整数 j≤⌈2N/K⌉，平移 2j 后损失至多为可选集合大小的 1/d。Smooth.both 用两个等势集合的两边差集表示正、负平移，避免自然数减法截断。给定原稿中的 a，取 1/d 严格小于 a 即可。
+
+AvailableMoves、TwoScales 把原稿的两层网格化为实际可用的节省量差。BuildStock 与 StockMesh 控制迭代。第一步的网格先确定线性下界，再用该下界确定步数上界。后续步骤统一选更小的区间，并在所有可能的步数上使用同一网格上界。
+
+## 引理 3.9 的区间转换与划分判据
+
+安排区间时，Arrangement.Scheme 用有限连续顶点集表示单区间和成对区间。Supports 逐个要求计数顶点在相应集合中有弦邻点。SliceSupport 从这些邻点证明原路两个方向的覆盖数界。Wrapped、Laminar、Panels 和 ParseLayout 证明任意满足次序条件的排列都可递归拆成引理 3.2 中的 Layout。若存在最外层区间对，取下该对并检查内层是否仍有同组的区间对。否则在两个并列部分之间分割。分割时两边的组标号不重复，嵌套时同组的相邻两对只计一次组数。RowPieces 和 RowPartition 给出 Scheme.partition。
+
+Spans、SpanWidth、RawSides 和 PackedRows 将 Packed 的矩形还原成原路顶点上的区间对。若标记顶点的首符号恰落在投影前面，仍可能有箭头位于该顶点。额外丢弃所有端点为标记的长箭，至多损失 |M|(r+1) 支箭。剩余区间对至多有 3k 个，每一边符号宽度至多为 ⌈2N/k⌉+2r。RawPacking 保留每组各自的次序方向，组之间仍可能交替，需要后续换路步骤。
+
+## 引理 3.9 的换路
+
+EndPairs、Representatives、CorePairs、Rails、Clamps 为每组预先选取两端的链接。设 t 为正整数。在有足够多区间对的组中，两端各留出 t+1 对，用两个端点的有向符号位置之和做鸽巢计数。在每端选出两条链接，其两侧首符号间的距离之和小于 ⌈4N/t⌉。若组太小，则整组计入删去的区间对。删去的区间对总数至多 2(t+1) 乘以组数。各组预留四个半开区间，包含外端点而保留内端点。每组的预留宽度至多 4(⌈4N/t⌉+r)，这四个区间至多需八个边界标记。
+
+Seam、LeadSwitch、Weave 直接操作当前路。lead_switch 反转中段，weave 将五段按 0,5,6,3,4,1,2,7 连接。Remains 同时保留预留区间外的顶点和相邻关系。即使某两个切点之间没有内点，被断开的边也有一个端点在预留区间中。
+
+Rig、Preserve、Facing、Pivots、Locked 证明每组只需处理一次。Progress 记录已处理组的两个内端点在新路上相邻，其他组的完整两侧都保持等距。取已处理组数最多的路。Rig.opposite 排除同序，Rig.no_alternate 排除交替。两结论均以当前路上实际标号为准，允许交换两侧并反向读取链接。wiring 预先允许每组四条原有的箭，实际换路只需要其中两条。
+
+## 引理 3.9 的定量结论和引理 3.2 的接口
+
+Envelopes、OrderLayers 和 TurnRows 证明每个保留区间在新路上仍是区间，组内逆序，组间不交替，且不存在别组的区间对插在同组的嵌套层之间。GapGrid、PairGaps、FillWindows 在符号行上切分空隙。保留下来的短箭或完全位于某个区间对中，或完全位于一个单区间中。KeepArrows 排除允许弦集中的箭，并检查其余箭都仍是弦。RowsOnPath 给出原图上的 Scheme。LeavesZero 使后续在首个标记中心前后切开时可以沿用区间。
+
+RegularData、Assemble、RegularCost 和 Regularize 给出 lemma3_9。输入是引理 3.11 的 Packed 形式，所有箭是弦，d≥4，dK(r+1)≤N，d|M|(r+1)≤N。输入的 N 为顶点数。输出保留两端和全部标记的简单路，每组允许至多四条弦。预留宽度和损失的顶点数至多 24N/d，计数箭损失至多 150N/d。取补齐后的 2N 个符号上的网格数 k，令 k′=⌊k/2⌋。每个区间或区间对的阶数至多 ⌈3N/k′⌉，组数 g 满足 (⌊d/2⌋g)²≤k′，区间数至多 100(k′+1)。这里的区间数先统计参与排列的部分。WholeRegular 中的 RegularData.full 补齐空白后验证总数至多 255k，组数和长度上界均保持。SizeControl.suitable 给出引理 3.2 所需的显式参数条件。这里的引理 3.9 针对全文实际使用的符号排列，其中记录了各个方向和短箭的长度上界。
+
+## 引理 3.10 的必要条件与逆序步骤
+
+Board、BoardSums 使用符号位置上的对合 σ。每支箭对应箭尾顶点的首符号与一个独立的箭头符号。H 是所有箭头符号，未配对的位置由 σ 固定。在符号区间 I 上，inbound 数出 σ 配偶在 I 外的箭头，debt 从该数中扣去 (1+ε) 倍的非箭头符号数。ExactDebt 证明取顶点集的全部符号时它正好等于原稿的 Δ。Decode、Exchanges、NoCheap 将两弦、四弦操作的必要条件写为 Barrier。每个闭符号区间与实际删去的开顶点区间的符号集相差至多 2(r+1) 个符号。Stalled.barrier 给出显式误差 (1+ε)t+8+24(r+1)，其中 t 为节省量下限。两弦操作也按四条弦计费，这只会加强实施操作的条件。
+
+PaySpans、TallRise、PayBoth、RemoveDense 证明单一目标块情形的局部估计。取原区间中满足最小间隔且目标端上升幅度最大的两条链接。若中间端点的目标落在目标区间外，除去两端的小邻域，就能换一条链接使上升幅度更大。由此控制任意链接对两端之外的额外区间。删去坏区间并集的代价使用已验证的三倍覆盖估计。
+  
+Patches、Quartets、Fringes 在负的 Δ 界下排除正序和 AABB。每个标号第一批和最后一批各预留 6b 支箭。Channels、ChannelBoxes、ChannelsApart、SortChannels 用各标号的次序构造互不相交的矩形，应用网格裁剪得到 BoxPacking。Net.pack 的输入仍要求各目标类满足负的 Δ 界，以及此前的损失预算。下文继续从无廉价换路条件推出这些输入。
+
+## 引理 3.10 的颜色计数
+
+Roles 和 Zoning 允许保留链接的任一端来自单一目标的 E 区间。Offenders 和 PoolBound 汇总例外 E 区间。对每个这样的区间分别计算进入 D 的链接数，合并全部区间后再计算内部箭、短箭和已舍去的箭。Zoning.reduce 给出舍弃这些区间之后的损失。
+
+Brackets、Greatest、MixedCredit 使用两种方向的四弦换路以及双弦换路，得到局部下界。对源跨度够大的链接对最大化目标跨度，超出该范围的链接只可能从靠近两个源端点的位置出发。DualDense 和 Availability 用两处夹逼排除两个同时活跃的 D 目标。FlankSupply、SupplyWindows、CellSamples 和 Paint 把夹逼归结为细分网格上的密度条件。这里在每一对源网格和目标网格中直接去掉两端少数链接，以保证剩下的每个位置左右都有间隔足够大的见证，再用区间覆盖计数排除附近见证不足的位置。
+
+ColorQuota 和 SurveyCount 在上述条件下证明每个例外区间满足 Contributes，即区间大小和进入 D 的箭数都可由该区间的箭头数减非箭头数加上显式误差控制。ActiveEnds、InspectCells、ApplySurvey 进一步证明删去不活跃颜色和例外位置过多的区间后，所有例外 E 区间都满足上述条件。
+
+## 引理 3.10 的统一参数
+
+TrimZones、LongEnds 和 Contrasting 先用粗网格区分 D 与 E。粗网格与细网格都在区间右端留出足够的空位。ScaleLoss、BalanceSheet 和 BoxExit 汇总计数并把链接还原成矩形排列。QuotaScale、ScaleTests、ScaleOrder、ChooseTests 和 FixMesh 先为每个粗网格选出细网格的有限候选集，再从所有候选集的要求选粗网格的截断参数。这样得到的常数不依赖实际顶点数或箭的分布。
+
+StallPacking 中的 lemma3_10 给出统一结论。给定 0<ε≤1、精度 q₀、最大允许节省量的比例参数 J 和标记数上界 M₀，存在 K>0。对 n 条边的路，若每个顶点接收的箭至多 r 支，最小节省量为 x，最大节省量为 m，满足 K(r+1+x)≤n+1≤Jm，且没有符合代价限制的两弦或四弦换路证书，则得到精度 q₀ 的 Packed，网格数至多 K。证书的几何定义见 Exchange。
+
+
+## 引理 3.3 的换路及误差控制
+
+Replay、ReplayTwo、ReplayParts、CoreArc、OrderedCore 和 ReplayFour 把 Exchange 还原成原路顶点的列表操作。Exchange.realize 同时给出删去的准确顶点集、使用的至多四条原弦以及对所有预留方案重新施行同一次换路的证明。Seal 使用预留端点附近的三个位置以及已用弦的端点作为禁止切割的位置。
+
+RowArrows、Current 和 Journey 在每一步只为仍可用的箭尾记账。箭头可以继续使用，即使它作为箭尾已被舍去。这样可以对同一组未标记星逐次限制定向，避免每一步重新选中心。StopRule 用全体可达状态的最大累计节省量证明停止。若累计节省量已达原阶数一半，可丢弃全部余下箭尾。Landing 和 StopPack 接入引理 3.10 和 3.11。每次换路的下限取原阶数平方根的下取整加一。
+
+TraceEdges 和 SourcedRows 强化了引理 3.9。Original 要求弦来自原始指定边集且在新路上不连续。Supplied 逐顶点和逐对区间提供这种弦。对每个单区间取全部内部的这些弦，对每个区间对取并集内部的这些弦，就得到所需子森林。内部计数和两次切圈先留出无需计数的空白位置。Overlay 和 CarryRows 对两层重排复合编号，并把编号图上的每个节省量传回原图。
+
+FinalCost、Shortened 和 LeafSafety 汇总损失。用 N 表示原路阶数，b 表示内部精度参数。允许使用至多 9N/b 条未标记弦。删除 u 个顶点后，损失至多 2u+178N/b 个计数顶点。若比新路更长的长度有 W 个，则 u≤2W+27N/b。新路阶数至少 N/8。
+
+Change 中的 Shorten.lemma3_3 对任意精度分母 d>0、分割所需的下界 t、最小阶数 a 和标记数上界 m₀ 给出统一常数 C，适用于 C(r+1)≤N。r 控制每个顶点接收的箭数。取 b=178d+48t+48，三项误差均至多 N/d。T 为未标记顶点集，M 为标记中心，P 为标记叶子。每个 T 内顶点选一条 T 内的弦指向另一端，故也适用于不覆盖全路的星森林。返回的 Change.retain 保存端点都在新路上的标记弦，Change.suitable 给出引理 3.2 的具体参数条件。使用量词化的误差界避免了直接操作小 o 记号。
+
+BlankRows、CompleteRows、KeptChords 和 FullPartition 给出 lemma3_3_full。对任意 t>0，H 是原来允许的未标记弦集合，每个 T 中顶点有 H 中的弦连到 T，每点与 T 中顶点相连的 H 中弦数至多 r。星森林显然符合这个输入，定理也可处理更一般的弦集。每个已有区间用首尾两点标记，空隙中按网格划出新区间。Drawn.complete 证明所有区间的并集恰为新路的全体位置，补齐后 suitable 中的常数可取 24000。Drawn.restrict 筛出一份统一的 R⊆H。R 中的每条边都是新路的弦，两个端点在同一单区间或同一区间对内。每一对有连接弦，每个 Y 中顶点有保留下来的弦。换路所用边集另证 E⊆H。标记弦由 Change.retain 单独保留。
+
+
+## 第 4 节与主定理
+
+CloseCounts 将圈长集合在新路阶数处分为两部分。使用原图的全部边时，端点间的单边路不能闭合成简单圈，短路计数至多因此损失一个长度。乘以 6 后加在误差中。EarlierSeats、RotateIndex、TurnScheme、SwitchLeaves 和 CountCuts 处理两次切圈，第一次从标记中心开始，第二次把这个中心移至末尾。引理 3.3 的分割避开下标 0，因此每个区间只需平移一位。KeptLeaves 和 MarkedCut 对所有存活的标记叶子分类，恰好首个中心的叶子改变了左右归属。
+
+BreakCycle、LabelStars、Thresholds 和 MarkedEstimates 保证切圈、定向、标记和舍去星之后满足这些计数的前提。ThreeSteps、OldTriples、TransferNu 和 PlainEstimates 处理没有标记的情形。每一条不能转回原圈的三边弧分配到一条独有的换路用弦。剩余弧沿原圈同向或反向连续走三步，并且仍然边不交。
+
+Cutting.marked_estimates 和 Cutting.plain_estimates 证明 Transfer 中两个输入命题。ExactBound 由此得到不附加任何假设的 lemma4_1、theorem2 及 both_theorems。对每个正整数 d，Stability 提供 e 和 N，使 n≥N 且圈长数至多 ⌈n/6⌉+n/e 时，任一 Hamilton 圈都含有至少 ⌈n/6⌉−n/d 条边不交的三边弧，且各弧的端点相邻。Theorem2 只要求图为有限简单 Hamilton 图、阶数充分大且最小度至少 3。
+
+## 达到下界的构造
+
+Circuit、OpenTour、Barriers 和 LevelCount 处理按自然顺序编号的图。末点和起点之间有闭合边。避开闭合边的圈不能穿越把相邻块分开的割点。使用闭合边时，去掉它得到首末点间的简单路。给每个顶点赋整数高度，若沿每条非闭合边高度变化恰为一，则高度差同时给出长度下界和奇偶限制。
+
+CellChain、CellStarts 中，第 i 块起点为 6i 减去更早的收缩数。各块有六个连续位置，cell_edges 证明其局部边为所有奇偶异类边去掉首尾这一条。相邻起点相差 5 或 6，分别表示共享一个顶点或保留一条连接边。由于 s≥6 且只收缩至多五条边，cut_after_gap 能把一条未收缩的连接边转到编号切口。这里直接在最终顶点集上定义收缩后的图。
+
+CellDegree、CellSpectrum、SharpFamily 验证 Hamilton 性、最小度和精确圈谱。每块内高度相对值为 0、1、2、1、2、3。短圈长为 4、6，长圈长为 n−2i，其中 0≤i≤s。每个 i 都能由替换相应数目的三边弧实现。any_contractions 适用于任意合法收缩集，sharp_family 给出 Fin n 上达到下界的图。Conclusions.lean 中的 exact_minimum 调用 theorem2 与 sharp_family，取共同阈值后直接得到最小值。
+
+## 平均度例子
+
+Stretch、BridgePairs、BridgeEdges、AverageGraph 取 0 至 2r−1 的偶、奇位置为两个部，把边 0 与 2r−1 之间的直接连接换成经过 r² 个新顶点的路。对 r≥6，Example.subdivision 确认阶为 2r+r²，实际边集大小为 2r²，平均度至少 3。每个圈长至多 2r，或者在 [r²+4,r²+2r] 内。圈长种数在 r−2 和 4r 之间。average_example 用阶数的平方根给出上、下界。这验证了引言中说明平均度不足的例子。

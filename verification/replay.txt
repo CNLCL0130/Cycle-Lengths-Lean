@@ -1,0 +1,4 @@
+Read 350 project modules, 8059 distinct constants, 5973 theorem constants.
+Outside the project namespace 51, repeated entries 0.
+Skipped 1863 nonlogical compiler constants as in Lean.Environment.replay.
+Kernel replay passed for 8059 distinct constants. No project axioms or dependencies on skipped constants.

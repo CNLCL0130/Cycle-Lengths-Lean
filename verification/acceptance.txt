@@ -1,0 +1,83 @@
+let_fun this :=
+  Exists.casesOn CycleLengths.theorem1 fun D h =>
+    And.casesOn h fun h w =>
+      Exists.intro D
+        ⟨h, fun V [Fintype V] [DecidableEq V] G [DecidableRel G.Adj] ham deg =>
+          LE.le.trans (w V G ham deg)
+            (le_of_eq
+              ((fun {α β γ} [HMul α β γ] a a_1 e_a =>
+                  Eq.rec (motive := fun a_2 e_a => ∀ (a_3 a_4 : β), a_3 = a_4 → a * a_3 = a_2 * a_4)
+                    (fun a_2 a_3 e_a => e_a ▸ Eq.refl (a * a_2)) e_a)
+                D D (Eq.refl D) (#(CycleLengths.spectrum G))
+                (#({k ∈ range (Fintype.card V + 1) | ∃ x p, p.IsCycle ∧ p.length = k}))
+                ((fun {α} s s_1 e_s => e_s ▸ Eq.refl #s) (CycleLengths.spectrum G)
+                  ({k ∈ range (Fintype.card V + 1) | ∃ x p, p.IsCycle ∧ p.length = k})
+                  (ext fun k =>
+                    of_eq_true
+                      (Eq.trans (congr (congrArg Iff _proof_1) _proof_1)
+                        (iff_self (k ∈ range (Fintype.card V + 1) ∧ ∃ x p, p.IsCycle ∧ p.length = k)))))))⟩;
+this : ∃ D,
+  0 < D ∧
+    ∀ (V : Type u) [inst : Fintype V] [inst_1 : DecidableEq V] (G : SimpleGraph V) [inst_2 : DecidableRel G.Adj],
+      G.IsHamiltonian →
+        3 ≤ G.minDegree → Fintype.card V ≤ D * #({k ∈ range (Fintype.card V + 1) | ∃ x p, p.IsCycle ∧ p.length = k})
+let_fun this :=
+  Exists.casesOn CycleLengths.prescribed fun D h =>
+    And.casesOn h fun h w =>
+      Exists.intro D
+        ⟨h, fun V [Fintype V] [DecidableEq V] G [DecidableRel G.Adj] ham deg x y e =>
+          LE.le.trans (w V G ham deg x y e)
+            (le_of_eq
+              ((fun {α β γ} [HMul α β γ] a a_1 e_a =>
+                  Eq.rec (motive := fun a_2 e_a => ∀ (a_3 a_4 : β), a_3 = a_4 → a * a_3 = a_2 * a_4)
+                    (fun a_2 a_3 e_a => e_a ▸ Eq.refl (a * a_2)) e_a)
+                D D (Eq.refl D) (#(CycleLengths.through G x y))
+                (#({k ∈ {k ∈ range (Fintype.card V + 1) | ∃ a p, p.IsCycle ∧ p.length = k} |
+                    ∃ a p, p.IsCycle ∧ p.length = k ∧ s(x, y) ∈ p.edges}))
+                ((fun {α} s s_1 e_s => e_s ▸ Eq.refl #s) (CycleLengths.through G x y)
+                  ({k ∈ {k ∈ range (Fintype.card V + 1) | ∃ a p, p.IsCycle ∧ p.length = k} |
+                    ∃ a p, p.IsCycle ∧ p.length = k ∧ s(x, y) ∈ p.edges})
+                  (ext fun k =>
+                    of_eq_true
+                      (Eq.trans
+                        (congr
+                          (congrArg Iff
+                            (Eq.trans _proof_1
+                              (congrArg (fun x_1 => x_1 ∧ ∃ z p, p.IsCycle ∧ p.length = k ∧ s(x, y) ∈ p.edges)
+                                _proof_1)))
+                          (Eq.trans _proof_1
+                            (congrArg (fun x_1 => x_1 ∧ ∃ z p, p.IsCycle ∧ p.length = k ∧ s(x, y) ∈ p.edges) _proof_1)))
+                        (iff_self
+                          ((k ∈ range (Fintype.card V + 1) ∧ ∃ x p, p.IsCycle ∧ p.length = k) ∧
+                            ∃ z p, p.IsCycle ∧ p.length = k ∧ s(x, y) ∈ p.edges)))))))⟩;
+this : ∃ D,
+  0 < D ∧
+    ∀ (V : Type u) [inst : Fintype V] [inst_1 : DecidableEq V] (G : SimpleGraph V) [inst_2 : DecidableRel G.Adj],
+      G.IsHamiltonian →
+        3 ≤ G.minDegree →
+          ∀ (x y : V),
+            G.Adj x y →
+              Fintype.card V ≤
+                D *
+                  #({k ∈ {k ∈ range (Fintype.card V + 1) | ∃ a p, p.IsCycle ∧ p.length = k} |
+                      ∃ a p, p.IsCycle ∧ p.length = k ∧ s(x, y) ∈ p.edges})
+let_fun this :=
+  Exists.casesOn CycleLengths.theorem2 fun N w =>
+    Exists.intro N fun V [Fintype V] [DecidableEq V] G [DecidableRel G.Adj] big ham deg =>
+      LE.le.trans (w V G big ham deg)
+        (le_of_eq
+          ((fun {α} s s_1 e_s => e_s ▸ Eq.refl #s) (CycleLengths.spectrum G)
+            ({k ∈ range (Fintype.card V + 1) | ∃ x p, p.IsCycle ∧ p.length = k})
+            (ext fun k =>
+              of_eq_true
+                (Eq.trans (congr (congrArg Iff _proof_1) _proof_1)
+                  (iff_self (k ∈ range (Fintype.card V + 1) ∧ ∃ x p, p.IsCycle ∧ p.length = k))))));
+this : ∃ N,
+  ∀ (V : Type u) [inst : Fintype V] [inst_1 : DecidableEq V] (G : SimpleGraph V) [inst_2 : DecidableRel G.Adj],
+    N ≤ Fintype.card V →
+      G.IsHamiltonian →
+        3 ≤ G.minDegree →
+          (Fintype.card V + 5) / 6 + 3 ≤ #({k ∈ range (Fintype.card V + 1) | ∃ x p, p.IsCycle ∧ p.length = k})
+'CycleLengths.theorem1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CycleLengths.prescribed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CycleLengths.theorem2' depends on axioms: [propext, Classical.choice, Quot.sound]

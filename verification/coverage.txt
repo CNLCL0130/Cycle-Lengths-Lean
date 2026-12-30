@@ -1,0 +1,216 @@
+Cycle_Lengths_LYZ(3).tex 原稿与 Lean 声明对照
+两条定理和十四条引理均以 TeX 行号和原标签定位。其他行号用于查找相应段落。
+每条声明后依次给出工程内的文件、源码行号、逐项公理审计输出。数学表述上的调整见 README.md。
+
+原稿第 112 行  平均度构造
+  CycleLengths.Example.subdivision
+    CycleLengths/AverageGraph.lean  第 9 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+  CycleLengths.Example.average_example
+    CycleLengths/AverageGraph.lean  第 28 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+
+原稿第 123 行  定理 1 [linear]  PDF 第 2 页
+  CycleLengths.theorem1
+    CycleLengths/Linear.lean  第 81 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+  CycleLengths.linear_real
+    CycleLengths/Conclusions.lean  第 35 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+
+原稿第 128 行  指定边与平方根推论
+  CycleLengths.prescribed
+    CycleLengths/Linear.lean  第 79 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+  CycleLengths.spacing_prescribed
+    CycleLengths/Spacing.lean  第 67 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+
+原稿第 151 行  定理 2 [exact]  PDF 第 2 页
+  CycleLengths.theorem2
+    CycleLengths/ExactBound.lean  第 10 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+  CycleLengths.exact_minimum
+    CycleLengths/Conclusions.lean  第 15 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+
+原稿第 159 行  下界可达
+  CycleLengths.Example.cell_edges
+    CycleLengths/CellChain.lean  第 24 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+  CycleLengths.Example.Cells.spectrum
+    CycleLengths/CellSpectrum.lean  第 62 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+  CycleLengths.Example.Cells.degree
+    CycleLengths/CellDegree.lean  第 46 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+  CycleLengths.Example.any_contractions
+    CycleLengths/SharpFamily.lean  第 42 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+  CycleLengths.Example.sharp_family
+    CycleLengths/SharpFamily.lean  第 54 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+
+原稿第 206 行  和集与交替三角不等式
+  CycleLengths.sum_lower
+    CycleLengths/Additive.lean  第 10 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+  CycleLengths.alternating_triangle
+    CycleLengths/Additive.lean  第 42 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+
+原稿第 217 行  引理 2.1 [links]  PDF 第 3 页
+  CycleLengths.lemma2_1
+    CycleLengths/Linear.lean  第 70 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+
+原稿第 332 行  引理 2.2 [chords]  PDF 第 4 页
+  CycleLengths.lemma2_2
+    CycleLengths/Linear.lean  第 76 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+
+原稿第 348 行  弦覆盖的四倍界
+  CycleLengths.Segment.quarter
+    CycleLengths/OneInterval.lean  第 54 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+
+原稿第 410 行  引理 3.1 [cover]  PDF 第 5 页
+  CycleLengths.lemma3_1_path
+    CycleLengths/GraphCover.lean  第 21 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+  CycleLengths.RingOrder.lemma3_1_cycle
+    CycleLengths/GraphCover.lean  第 53 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+
+原稿第 503 行  引理 3.2 [count]  PDF 第 5 页
+  CycleLengths.Segment.lemma3_2
+    CycleLengths/PathCount.lean  第 61 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+
+原稿第 511 行  引理 3.3 [change]  PDF 第 6 页
+  CycleLengths.Shorten.lemma3_3
+    CycleLengths/Change.lean  第 53 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+  CycleLengths.Shorten.lemma3_3_full
+    CycleLengths/FullPartition.lean  第 20 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+
+原稿第 541 行  引理 3.4 [one]  PDF 第 6 页
+  CycleLengths.Segment.lemma3_4
+    CycleLengths/OneInterval.lean  第 114 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+
+原稿第 594 行  引理 3.5 [pair]  PDF 第 7 页
+  CycleLengths.Links.Tracks.lemma3_5
+    CycleLengths/PairBound.lean  第 98 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+
+原稿第 595 行  双路计数
+  CycleLengths.Links.Tracks.lemma3_5_first
+    CycleLengths/TwoIntervals.lean  第 60 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+  CycleLengths.Links.Tracks.lemma3_5_second
+    CycleLengths/PairBound.lean  第 76 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+
+原稿第 695 行  引理 3.6 [cyclic]  PDF 第 7 页
+  CycleLengths.lemma3_6
+    CycleLengths/Olson.lean  第 107 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+
+原稿第 761 行  单区间与成对区间的计数
+  CycleLengths.Dense.interval_sum
+    CycleLengths/IntervalSum.lean  第 96 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+  CycleLengths.Segment.count_finite
+    CycleLengths/CountFinite.lean  第 32 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+
+原稿第 884 行  引理 3.7 [flat]  PDF 第 9 页
+  CycleLengths.Mesh.lemma3_7
+    CycleLengths/Subdivision.lean  第 42 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+  CycleLengths.Mesh.subdivision
+    CycleLengths/RealMesh.lean  第 11 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+
+原稿第 949 行  引理 3.8 [add]  PDF 第 10 页
+  CycleLengths.Raise.lemma3_8
+    CycleLengths/StarSum.lean  第 25 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+  CycleLengths.Raise.lemma3_8_integer
+    CycleLengths/IntegerCell.lean  第 46 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+  CycleLengths.Raise.choose_parameters
+    CycleLengths/Tuning.lean  第 16 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+  CycleLengths.Raise.star_estimate
+    CycleLengths/StarEstimate.lean  第 28 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+
+原稿第 1099 行  两弦和四弦换路
+  CycleLengths.Shorten.switch_two
+    CycleLengths/SwitchTwo.lean  第 30 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+  CycleLengths.Shorten.switch_four
+    CycleLengths/SwitchFour.lean  第 57 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+  CycleLengths.Shorten.Exchange.realize
+    CycleLengths/ReplayFour.lean  第 53 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+
+原稿第 1232 行  引理 3.9 [regular]  PDF 第 13 页
+  CycleLengths.Arrangement.lemma3_9
+    CycleLengths/Regularize.lean  第 36 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+  CycleLengths.Arrangement.RegularData.full
+    CycleLengths/WholeRegular.lean  第 13 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+
+原稿第 1271 行  引理 3.10 [cheap]  PDF 第 13 页
+  CycleLengths.Shorten.lemma3_10
+    CycleLengths/StallPacking.lean  第 24 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+
+原稿第 1478 行  引理 3.11 [smooth]  PDF 第 15 页
+  CycleLengths.Shorten.lemma3_11
+    CycleLengths/SmoothStock.lean  第 38 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+
+原稿第 1686 行  长路计数
+  CycleLengths.Shorten.longer
+    CycleLengths/Longer.lean  第 7 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+  CycleLengths.Shorten.lemma3_3_full
+    CycleLengths/FullPartition.lean  第 20 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+
+原稿第 1712 行  引理 4.1 [stability]  PDF 第 18 页
+  CycleLengths.lemma4_1
+    CycleLengths/ExactBound.lean  第 6 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+
+原稿第 1720 行  有标记与无标记的估计
+  CycleLengths.Cutting.marked_estimates
+    CycleLengths/MarkedEstimates.lean  第 13 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+  CycleLengths.Cutting.plain_estimates
+    CycleLengths/PlainEstimates.lean  第 50 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+
+原稿第 1782 行  精确界的收尾
+  CycleLengths.RingOrder.ladder_subset
+    CycleLengths/Weights.lean  第 116 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+  CycleLengths.RingOrder.short_chord
+    CycleLengths/Chord.lean  第 156 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+  CycleLengths.RingOrder.finish
+    CycleLengths/Mix.lean  第 109 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+  CycleLengths.RingOrder.sharp_of_many
+    CycleLengths/Sharp.lean  第 43 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]
+  CycleLengths.theorem2_of_stability
+    CycleLengths/Sharp.lean  第 99 行
+    depends on axioms: [propext, Classical.choice, Quot.sound]

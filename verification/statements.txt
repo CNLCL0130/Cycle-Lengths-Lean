@@ -1,0 +1,2846 @@
+def CycleLengths.Theorem1.{u} : Prop :=
+∃ D,
+  0 < D ∧
+    ∀ (V : Type u) [inst : Fintype V] [inst_1 : DecidableEq V] (G : SimpleGraph V) [inst_2 : DecidableRel G.Adj],
+      G.IsHamiltonian → 3 ≤ G.minDegree → Fintype.card V ≤ D * (spectrum G).card
+def CycleLengths.Prescribed.{u} : Prop :=
+∃ D,
+  0 < D ∧
+    ∀ (V : Type u) [inst : Fintype V] [inst_1 : DecidableEq V] (G : SimpleGraph V) [inst_2 : DecidableRel G.Adj],
+      G.IsHamiltonian → 3 ≤ G.minDegree → ∀ (x y : V), G.Adj x y → Fintype.card V ≤ D * (through G x y).card
+def CycleLengths.Theorem2.{u} : Prop :=
+∃ N,
+  ∀ (V : Type u) [inst : Fintype V] [inst_1 : DecidableEq V] (G : SimpleGraph V) [inst_2 : DecidableRel G.Adj],
+    N ≤ Fintype.card V → G.IsHamiltonian → 3 ≤ G.minDegree → ceil6 (Fintype.card V) + 3 ≤ (spectrum G).card
+def CycleLengths.Stability.{u} : Prop :=
+∀ (d : ℕ),
+  0 < d →
+    ∃ e N,
+      0 < e ∧
+        ∀ (V : Type u) [inst : Fintype V] (G : SimpleGraph V) [inst_1 : DecidableRel G.Adj],
+          let n := Fintype.card V;
+          N ≤ n →
+            3 ≤ G.minDegree →
+              (spectrum G).card ≤ ceil6 n + n / e → ∀ (C : RingOrder G n), ∃ A, C.Many A ∧ ceil6 n ≤ A.card + n / d
+def CycleLengths.Segment.Lemma2_1.{u} : Prop :=
+∃ L, 1 ≤ L ∧ Segment.LinkBound L
+def CycleLengths.Segment.LinkBound.{u} : ℕ → Prop :=
+fun L =>
+  ∀ {V : Type u} {G : SimpleGraph V} {a b : ℕ} (P : Segment G a) (Q : Segment G b),
+    (∀ i ≤ a, ∀ j ≤ b, P.v i ≠ Q.v j) → (P.heads Q).card ≤ L * (P.joined Q).card
+def CycleLengths.Segment.Lemma2_2.{u} : Prop :=
+∃ D,
+  1 ≤ D ∧
+    ∀ {V : Type u} {G : SimpleGraph V} {n : ℕ} (P : Segment G n), Segment.covered P.chords ≤ D * (P.savings.card - 1)
+def CycleLengths.MarkedEstimates.{u} : Prop :=
+∀ (d : ℕ),
+  0 < d →
+    ∀ (k : ℕ),
+      ∃ t N,
+        0 < t ∧
+          ∀ (V : Type u) [inst : Fintype V] (G : SimpleGraph V) (n : ℕ),
+            Fintype.card V = n →
+              N ≤ n →
+                ∀ (C : RingOrder G n) (F : C.Forest) (z : ℕ) (M O : Finset ℕ),
+                  M ⊆ Stars.centres F →
+                    O ⊆ Stars.centres F \ M →
+                      z ∈ M →
+                        M.card ≤ k →
+                          (∀ i ∈ Stars.centres F, i ∉ M → i ∉ O → Stars.size F i ≤ n / t) →
+                            MarkedData n (spectrum G).card (Stars.size F z) (∑ i ∈ O, Stars.size F i) M.card (n / d)
+def CycleLengths.PlainEstimates.{u} : Prop :=
+∀ (d : ℕ),
+  0 < d →
+    ∃ t N,
+      0 < t ∧
+        ∀ (V : Type u) [inst : Fintype V] (G : SimpleGraph V) (n : ℕ),
+          Fintype.card V = n →
+            N ≤ n →
+              ∀ (C : RingOrder G n) (F : C.Forest),
+                (∀ i ∈ Stars.centres F, Stars.size F i ≤ n / t) →
+                  ∃ A, C.Many A ∧ PlainData n (spectrum G).card A.card (n / d)
+def CycleLengths.MarkedData : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Prop :=
+fun n total first discarded marked err =>
+  ∃ u long p q K R L b,
+    long + p ≤ total ∧
+      long + q ≤ total ∧
+        u ≤ 2 * long + err ∧
+          n ≤ K + R + L + b + discarded + marked + 2 * u + err ∧
+            first ≤ b + u + 1 ∧ K + 2 * max (R + b) L ≤ 6 * p + err ∧ K + 2 * max R (L + b) ≤ 6 * q + err
+def CycleLengths.PlainData : ℕ → ℕ → ℕ → ℕ → Prop :=
+fun n total num err =>
+  ∃ u long p K nu,
+    long + p ≤ total ∧
+      u ≤ 2 * long + err ∧ n ≤ K + 2 * u + err ∧ K ≤ 6 * p + err ∧ K ≤ 5 * p + nu + err ∧ nu ≤ num + err
+CycleLengths.Segment.lemma2_2_of_lemma2_1.{u} (links : Segment.Lemma2_1) : Segment.Lemma2_2
+CycleLengths.prescribed_of_links.{u} (links : Segment.Lemma2_1) : Prescribed
+CycleLengths.theorem1_of_links.{u} (links : Segment.Lemma2_1) : Theorem1
+CycleLengths.lemma3_1_path.{u_1, u_2} {V : Type u_1} {ι : Type u_2} {G : SimpleGraph V} [DecidableEq ι] {N : ℕ}
+  (f : ℕ → V) (inj : ∀ (i j : ℕ), i ≤ N → j ≤ N → f i = f j → i = j) (adj : ∀ i < N, G.Adj (f i) (f (i + 1)))
+  (S : Finset ι) (l r w : ι → ℕ) (bd : ∀ i ∈ S, r i ≤ N) (hw : ∀ i ∈ S, r i = l i + 2 * w i + 1) (hp : ∀ i ∈ S, 0 < w i)
+  (ch : ∀ i ∈ S, G.Adj (f (l i)) (f (r i))) :
+  ∃ A ⊆ S,
+    Pack l r A ∧
+      Award w A (S.biUnion (closedArc l r)).card (HasLength G 4 ∧ HasLength G 6) ∧
+        5 * ∑ i ∈ A, w i + (units w A).card ≤ 6 * ∑ i ∈ A, w i
+CycleLengths.RingOrder.lemma3_1_cycle.{u_1, u_2} {V : Type u_1} {ι : Type u_2} {G : SimpleGraph V} {n : ℕ}
+  (C : RingOrder G n) [DecidableEq ι] (S : Finset ι) (s w : ι → ℕ) (hs : ∀ i ∈ S, s i < n)
+  (hw : ∀ i ∈ S, 5 * (2 * w i + 1) ≤ n) (hp : ∀ i ∈ S, 0 < w i) (ch : ∀ i ∈ S, C.Chord (s i) (2 * w i + 1)) :
+  ∃ A ⊆ S,
+    CPacks n s w A ∧
+      Award w A (S.biUnion (cVert n s w)).card (HasLength G 4 ∧ HasLength G 6) ∧
+        5 * ∑ i ∈ A, w i + (units w A).card ≤ 6 * ∑ i ∈ A, w i
+CycleLengths.Segment.lemma3_4.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} (P : Segment G n)
+  (hk : 0 < Segment.covered P.chords) :
+  0 < P.modulus ∧
+    P.modulus ∣ P.longestSaving ∧
+      Segment.covered P.chords ≤ 6 * (P.longestSaving / P.modulus) ∧
+        Segment.covered P.chords ≤ 5 * (P.longestSaving / P.modulus) + Segment.nu P.chords ∧
+          (P.modulus ≠ 2 → Segment.covered P.chords ≤ 4 * (P.longestSaving / P.modulus))
+CycleLengths.lemma3_6.{u_1} {G : Type u_1} [AddCommGroup G] [DecidableEq G] [Fintype G] {X B : Finset G} (hz : 0 ∈ B)
+  (gen : AddSubgroup.closure ↑B = ⊤) (hx : X.Nonempty) (hne : X + B ≠ Finset.univ) :
+  ∃ h, h ∣ Fintype.card G ∧ 0 < h ∧ max h (B.card - h) ≤ (X + B).card - X.card ∧ B.card ≤ 2 * max h (B.card - h)
+CycleLengths.RingOrder.sharp_of_many.{u} {V : Type u} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+  [DecidableRel G.Adj] {n : ℕ} (C : RingOrder G n) (order : Fintype.card V = n) (deg : 3 ≤ G.minDegree)
+  (hn : 100000 ≤ n) {A : Finset Arc} (ha : C.Many A) (large : ceil6 n ≤ A.card + n / 100000) :
+  ceil6 n + 3 ≤ (spectrum G).card
+CycleLengths.stability_of_estimates.{u} (marked : MarkedEstimates) (plain : PlainEstimates) : Stability
+CycleLengths.theorem2_of_stability.{u} (stab : Stability) : Theorem2
+CycleLengths.main_of_estimates.{u} (marked : MarkedEstimates) (plain : PlainEstimates) : Theorem1 ∧ Theorem2
+CycleLengths.Mesh.subdivision {η ξ t₀ : ℝ} (hη : 0 < η) (hξ : 0 < ξ) (ht : 0 < t₀) (m : ℕ) (u : ℝ → ℝ)
+  (hu : ∀ (t : ℝ), 0 < t → 0 < u t) :
+  ∃ Q,
+    (∀ q ∈ Q, 0 < q ∧ (∃ j, q = 2 ^ j) ∧ 1 / ↑q < t₀) ∧
+      ∀ (N : ℕ),
+        0 < N →
+          ∀ (S : Finset Mesh.Row),
+            S.card ≤ m →
+              ∃ q ∈ Q,
+                ∃ E ⊆ Finset.range N,
+                  ↑(Finset.card E) ≤ ξ * ↑N ∧
+                    ∀ X ∈ S,
+                      ∀ J ⊆ Finset.range N,
+                        Mesh.Interval J →
+                          u (1 / ↑q) * ↑N ≤ ↑(Finset.card J) →
+                            ∀ (y : ℕ),
+                              J ⊆ Mesh.block N (Mesh.label N q) y →
+                                η < |↑(Mesh.mean X J) - ↑(Mesh.mean X (Mesh.block N (Mesh.label N q) y))| → J ⊆ E
+CycleLengths.Links.blocks (f : ℕ → ℕ) (S : Links.Row) :
+  ∃ L, List.Pairwise (Links.Before f) L ∧ (∀ B ∈ L, B ⊆ S ∧ Links.Block f B) ∧ Finset.card S ≤ 3 * Links.mass L
+CycleLengths.Links.rectangles {S : Links.Row} {f : ℕ → ℕ} {p : ℕ} (h : Links.Thin S f p) (hp : 0 < p) (k l : ℕ)
+  (size : 16 ^ (k + l) * p ≤ Finset.card S) :
+  Links.Chain (Links.Before f) S p (k + 1) ∨ Links.Chain (Links.Down f) S p (l + 1)
+CycleLengths.Links.Tracks.accumulate.{u} {S : Links.Row} {f : ℕ → ℕ} {V : Type u} {G : SimpleGraph V} {a b : ℕ}
+  {C : Links.Tracks G a b} {n L : ℕ} (ih : Links.Tracks.InductiveBound n L) (sz : Finset.card S < n) (h : C.Fits S f)
+  (sp : Links.Tracks.Spaced S) :
+  ∃ J,
+    C.Allows S f J ∧
+      Finset.card S ≤ 6 * L * (J.card - 1) + 3 * (Links.sums S f).card ∧
+        Finset.card S ≤ 3 * ((Links.sums S f + J).card + (Links.sums S f - J).card + (Links.sums S f).card)
+CycleLengths.lemma2_1.{u} : Segment.Lemma2_1
+CycleLengths.lemma2_2.{u} : Segment.Lemma2_2
+CycleLengths.prescribed.{u} : Prescribed
+CycleLengths.theorem1.{u} : Theorem1
+CycleLengths.spacing_prescribed.{u} :
+  ∃ D,
+    0 < D ∧
+      ∀ (V : Type u) [inst : Fintype V] [inst_1 : DecidableEq V] (G : SimpleGraph V) [inst_2 : DecidableRel G.Adj],
+        G.IsHamiltonian → 3 ≤ G.minDegree → ∀ (x y : V), G.Adj x y → SquareRootBounds D (Fintype.card V) (through G x y)
+def CycleLengths.SquareRootBounds : ℕ → ℕ → Finset ℕ → Prop :=
+fun D n A =>
+  (∃ x, 1 ≤ x ∧ ceilRoot n ≤ D * (A ∩ Finset.Ico x (x + ceilRoot n)).card) ∧
+    ∃ B ⊆ A, ceilRoot n ≤ D * B.card ∧ ∀ i ∈ B, ∀ j ∈ B, i < j → i + ceilRoot n ≤ j
+def CycleLengths.Dense.Rich : ℕ → ℕ → ℕ → Finset ℕ → Prop :=
+fun g h d A => 0 ∈ A ∧ A.gcd id = d ∧ h ≤ g * A.card ∧ Dense.top A ≤ h
+CycleLengths.Dense.interval_sum.{u_1} {ι : Type u_1} {I : Finset ι} {U : ι → Finset ℕ} {h g d t : ℕ} (gp : 0 < g)
+  (dp : 0 < d) (r : ∀ i ∈ I, Dense.Rich g h d (U i)) (div : d ∣ t) (l : Dense.margin g * h ≤ t)
+  (u : t + Dense.margin g * h ≤ Dense.total I U) : t ∈ ∑ i ∈ I, U i
+CycleLengths.Budget.surplus (S : Budget.Row) (a b : ℕ) :
+  min (4 * Budget.num S (Finset.Ico a b)) (Finset.Ico a b).card + 2 * Budget.credit S (Finset.Ico a b) ≤
+    6 * Budget.num S (Finset.Ico a b) + 6
+CycleLengths.Budget.spaced {S F : Budget.Row} {a b : ℕ} (sub : F ⊆ Finset.Ico a b ∩ S)
+  (sp : ∀ x ∈ F, ∀ y ∈ F, x < y → x + 3 ≤ y) :
+  4 * Finset.card F + 2 * Budget.credit S (Finset.Ico a b) ≤ 6 * Budget.num S (Finset.Ico a b) + 10
+def CycleLengths.Links.Tracks.covered.{u} : {V : Type u} → {G : SimpleGraph V} → {a b : ℕ} → Links.Tracks G a b → ℕ :=
+fun {V} {G} {a b} C => (C.P.vertices ∪ C.P.heads C.Q).card + (C.Q.vertices ∪ C.Q.heads C.P).card
+def CycleLengths.Links.Tracks.costs.{u} : {V : Type u} →
+  {G : SimpleGraph V} → {a b : ℕ} → Links.Tracks G a b → Links.Row :=
+fun {V} {G} {a b} C => {t ∈ Finset.range (a + b + 1) | C.Pair 0 0 a b (↑a + ↑b - ↑t)}
+CycleLengths.Links.Tracks.lemma3_5_first.{u} {V : Type u} {G : SimpleGraph V} {a b : ℕ} (C : Links.Tracks G a b) :
+  C.covered ≤ 4 * (C.P.joined C.Q).card + 448 * Links.cost * (Finset.card C.costs - 1)
+CycleLengths.Links.Tracks.lemma3_5.{u} :
+  ∃ c,
+    ∀ {V : Type u} {G : SimpleGraph V} {a b : ℕ} (C : Links.Tracks G a b),
+      (∃ x y, C.Valid x y) →
+        C.covered ≤ 4 * (C.P.joined C.Q).card + c * (Finset.card C.costs - 1) ∧
+          ∀ (d : ℕ),
+            0 < d → (∀ j ∈ C.costs, d ∣ j) → C.covered ≤ 4 * (residues d (C.P.joined C.Q)).card * ((a + b + 1) / d + 1)
+structure CycleLengths.Raise.Window (d M L n o t m : ℕ) (β b : ℚ) (B : Mesh.Row) : Prop
+number of parameters: 10
+fields:
+  CycleLengths.Raise.Window.dp : 0 < d
+  CycleLengths.Raise.Window.mp : 0 < m
+  CycleLengths.Raise.Window.length : t = d * m
+  CycleLengths.Raise.Window.fit : o + 2 * t ≤ n
+  CycleLengths.Raise.Window.big : n ≤ L * t
+  CycleLengths.Raise.Window.err : 1 ≤ β * ↑t
+  CycleLengths.Raise.Window.mult : Raise.Multiple M β
+  CycleLengths.Raise.Window.bp : 0 ≤ b - β
+  CycleLengths.Raise.Window.gap : (b - β) * ↑(t.gcd M) ≤ 1
+  CycleLengths.Raise.Window.size : (b - β) * ↑t ≤ ↑(Finset.card B)
+  CycleLengths.Raise.Window.zero : 0 ∈ B
+  CycleLengths.Raise.Window.gcd : Finset.gcd B id = 1
+  CycleLengths.Raise.Window.ub : ∀ x ∈ B, x ≤ m
+  CycleLengths.Raise.Window.endB : m ∈ B
+constructor:
+  CycleLengths.Raise.Window.mk {d M L n o t m : ℕ} {β b : ℚ} {B : Mesh.Row} (dp : 0 < d) (mp : 0 < m)
+    (length : t = d * m) (fit : o + 2 * t ≤ n) (big : n ≤ L * t) (err : 1 ≤ β * ↑t) (mult : Raise.Multiple M β)
+    (bp : 0 ≤ b - β) (gap : (b - β) * ↑(t.gcd M) ≤ 1) (size : (b - β) * ↑t ≤ ↑(Finset.card B)) (zero : 0 ∈ B)
+    (gcd : Finset.gcd B id = 1) (ub : ∀ x ∈ B, x ≤ m) (endB : m ∈ B) : Raise.Window d M L n o t m β b B
+def CycleLengths.Raise.Admits : ℕ → ℕ → ℕ → ℕ → ℚ → ℚ → Mesh.Row → Prop :=
+fun d M L n β b T => ∃ o t m B, Raise.Window d M L n o t m β b B ∧ ∀ k ∈ B, o + d * k ∈ T
+CycleLengths.Raise.low_density {t m M : ℕ} {β b p q : ℚ} {A B : Mesh.Row} (mp : 0 < m) (ht : 0 < t) (mt : m ∣ t)
+  (mult : Raise.Multiple M β) (bp : 0 ≤ b - β) (gap : (b - β) * ↑(t.gcd M) ≤ 1) (size : (b - β) * ↑t ≤ ↑(Finset.card B))
+  (zero : 0 ∈ B) (gcd : Finset.gcd B id = 1) (ub : ∀ x ∈ B, x ≤ m) (endB : m ∈ B) (ha : Finset.Nonempty A)
+  (ua : ∀ x ∈ A, x < m) (small : (p + b) * ↑t ≤ ↑m + 3 * β * ↑t) (err : 1 ≤ β * ↑t)
+  (lo : (p - β) * ↑t ≤ ↑(Finset.card A)) (hi : ↑(Finset.card (A + B)) ≤ (q + β) * (2 * ↑t)) : p + b / 2 - 5 * β ≤ q
+CycleLengths.Raise.one_step {t d L m i o n M : ℕ} {X Y B H : Mesh.Row} {β b : ℚ} {r : ZMod d}
+  (w : Raise.Window d M L n o t m β b B) (add : ∀ x ∈ X, ∀ k ∈ B, x + o + d * k ∈ Y) (cell : H = Finset.Ico i (i + n))
+  (rx : Raise.Regular (Raise.lane r X) H β L) (ry : Raise.Regular (Raise.lane (r + ↑o) Y) H β L)
+  (p : 2 * β ≤ Mesh.mean (Raise.lane r X) H) :
+  min (1 / ↑d) (Mesh.mean (Raise.lane r X) H + b / 2) - 5 * β ≤ Mesh.mean (Raise.lane (r + ↑o) Y) H
+CycleLengths.Raise.two_steps {H X Y Z T U : Mesh.Row} {d M i L n : ℕ} {β b : ℚ} (dp : 0 < d) (be : 0 ≤ β)
+  (bp : 10 * β ≤ b) (ap : 7 * β ≤ 1 / ↑d) (bound : b ≤ 1 / ↑d + β) (cell : H = Finset.Ico i (i + n))
+  (t1 : Raise.Admits d M L n β b T) (t2 : Raise.Admits d M L n β b U) (shift : ∀ v ∈ T, ∀ u ∈ U, ↑v + ↑u = -2)
+  (rx : ∀ (r : ZMod d), Raise.Regular (Raise.lane r X) H β L)
+  (ry : ∀ (r : ZMod d), Raise.Regular (Raise.lane r Y) H β L)
+  (rz : ∀ (r : ZMod d), Raise.Regular (Raise.lane r Z) H β L) (ad : X + T ⊆ Y) (ad' : Y + U ⊆ Z) (sub : X ⊆ Z)
+  (large : 2 * β * ↑d ≤ Mesh.mean X H) :
+  Mesh.mean X H + b - 13 * β ≤ Mesh.mean Z H ∨ ↑(Budget.err Z H) ≤ ↑d * (10 * β * ↑(Finset.card H) + 1)
+structure CycleLengths.Raise.Uniform (P G S : Finset Mesh.Row) (H : Mesh.Row) (D B L c : ℕ) (η : ℚ) : Prop
+number of parameters: 9
+fields:
+  CycleLengths.Raise.Uniform.tile : Mesh.Tiling P H
+  CycleLengths.Raise.Uniform.small : P.card ≤ D
+  CycleLengths.Raise.Uniform.sizes : ∀ J ∈ P, Finset.card H ≤ D * Finset.card J ∧ B * Finset.card J ≤ 2 * Finset.card H
+  CycleLengths.Raise.Uniform.sub : G ⊆ P
+  CycleLengths.Raise.Uniform.lost : c * ∑ J ∈ P \ G, Finset.card J ≤ Finset.card H
+  CycleLengths.Raise.Uniform.flat : ∀ J ∈ G, ∀ X ∈ S, Raise.Regular X J η L
+constructor:
+  CycleLengths.Raise.Uniform.mk {P G S : Finset Mesh.Row} {H : Mesh.Row} {D B L c : ℕ} {η : ℚ} (tile : Mesh.Tiling P H)
+    (small : P.card ≤ D) (sizes : ∀ J ∈ P, Finset.card H ≤ D * Finset.card J ∧ B * Finset.card J ≤ 2 * Finset.card H)
+    (sub : G ⊆ P) (lost : c * ∑ J ∈ P \ G, Finset.card J ≤ Finset.card H)
+    (flat : ∀ J ∈ G, ∀ X ∈ S, Raise.Regular X J η L) : Raise.Uniform P G S H D B L c η
+CycleLengths.Raise.uniform {e : ℕ} (B L c m : ℕ) (ep : 0 < e) :
+  ∃ D,
+    0 < D ∧
+      ∀ (N : ℕ),
+        D ≤ N → ∀ (S : Finset Mesh.Row), S.card ≤ m → ∃ P G, Raise.Uniform P G S (Finset.range N) D B L c (1 / ↑e)
+structure CycleLengths.Raise.PairSupply (M w : ℕ) (β b : ℚ) (T U : Mesh.Row) : Prop
+number of parameters: 6
+fields:
+  CycleLengths.Raise.PairSupply.plus : Raise.Supply M w β b T
+  CycleLengths.Raise.PairSupply.minus : Raise.Supply M w β b U
+  CycleLengths.Raise.PairSupply.forward : Raise.Across M T U
+  CycleLengths.Raise.PairSupply.backward : Raise.Across M U T
+constructor:
+  CycleLengths.Raise.PairSupply.mk {M w : ℕ} {β b : ℚ} {T U : Mesh.Row} (plus : Raise.Supply M w β b T)
+    (minus : Raise.Supply M w β b U) (forward : Raise.Across M T U) (backward : Raise.Across M U T) :
+    Raise.PairSupply M w β b T U
+structure CycleLengths.Raise.Supply (M w : ℕ) (β b : ℚ) (T : Mesh.Row) : Prop
+number of parameters: 5
+fields:
+  CycleLengths.Raise.Supply.many : (b - β) * ↑M ≤ ↑(residues M T).card
+  CycleLengths.Raise.Supply.cover : ∀ J ⊆ Finset.range (3 * w),
+      Mesh.Interval J → w ≤ J.card → residues M T ⊆ residues M (J ∩ T) ∧ (b - β) * ↑J.card ≤ ↑(J ∩ T).card
+constructor:
+  CycleLengths.Raise.Supply.mk {M w : ℕ} {β b : ℚ} {T : Mesh.Row} (many : (b - β) * ↑M ≤ ↑(residues M T).card)
+    (cover :
+      ∀ J ⊆ Finset.range (3 * w),
+        Mesh.Interval J → w ≤ J.card → residues M T ⊆ residues M (J ∩ T) ∧ (b - β) * ↑J.card ≤ ↑(J ∩ T).card) :
+    Raise.Supply M w β b T
+CycleLengths.Raise.halves {Q M L w z : ℕ} {H X : Mesh.Row} {β : ℚ} [NeZero M] (p : Raise.Halves H Q z)
+  (cl : Raise.Clean M L β X H) (mp : 0 < M) (be : 0 < β) (int : Mesh.Interval H) (large : ↑M ≤ β * ↑(Finset.card H))
+  (big : Finset.card H ≤ L * w) (fit : 3 * w ≤ Q) :
+  Raise.PairSupply M w β (Mesh.mean (Raise.leaves M β X H) H) (Raise.plusHalf Q z (Raise.leaves M β X H))
+    (Raise.minusHalf Q z (Raise.leaves M β X H))
+CycleLengths.Raise.Supply.window {M D L n : ℕ} {β b : ℚ} {T : Mesh.Row} (s : Raise.Supply M (n / L) β b T) (mp : 0 < M)
+  (mult : Raise.Multiple M β) (lp : 6 ≤ L) (be : 0 < β) (err : 1 ≤ β * ↑(n / L)) (bp : 10 * β ≤ b) (cp : 1 / ↑D ≤ b - β)
+  (dp : 0 < D) : ∃ d, Raise.Period M d T ∧ d ≤ D ∧ b ≤ 1 / ↑d + β ∧ Raise.Admits d M L n β b T
+CycleLengths.Raise.Across.paired {M d e : ℕ} {T U : Mesh.Row} (a : Raise.Across M T U) (a' : Raise.Across M U T)
+  (p : Raise.Period M d T) (q : Raise.Period M e U) : d = e ∧ ∀ v ∈ T, ∀ u ∈ U, ↑v + ↑u = -2
+CycleLengths.Raise.cell_credit.{u_1} {ι : Type u_1} {V U : ι → Mesh.Row} {X H S : Mesh.Row} {I : Finset ι}
+  {D M L n i m : ℕ} {β a : ℚ} {b f : ι → ℚ} (cfg : Raise.Settings M D L β) (cell : H = Finset.Ico i (i + n))
+  (err : 1 ≤ β * ↑(n / L)) (sources : ∀ k ∈ I, Raise.Source D M (n / L) β (b k) (f k) (V k) (U k))
+  (reg : ∀ W ∈ Raise.trials D X V U I, Raise.Regular W H β L) (large : 2 * β * ↑D ≤ a - β)
+  (seed : a - β ≤ Mesh.mean X H) (bound : a + ∑ k ∈ I, f k ≤ 1) (sz : I.card ≤ m) (incl : Raise.sums X V U I ⊆ S) :
+  (a + ∑ k ∈ I, f k - Raise.loss D m β) * ↑(Finset.card H) ≤ ↑(Budget.credit S H)
+structure CycleLengths.Raise.Prepared.{u_1} {ι : Type u_1} (M D L e K m : ℕ) (β : ℚ) (J X : Mesh.Row) (W Q y : ℕ)
+  (I : Finset ι) (z : ι → ℕ) (E : ι → Mesh.Row) : Prop
+number of parameters: 16
+fields:
+  CycleLengths.Raise.Prepared.scheme : Raise.Scheme M D L e K m β
+  CycleLengths.Raise.Prepared.int : Mesh.Interval J
+  CycleLengths.Raise.Prepared.large : Raise.refinement K L * e ≤ Finset.card J
+  CycleLengths.Raise.Prepared.ample : ↑M ≤ β * ↑(Finset.card J)
+  CycleLengths.Raise.Prepared.kw : K ≤ W
+  CycleLengths.Raise.Prepared.le : W ≤ Finset.card J
+  CycleLengths.Raise.Prepared.wide : Finset.card J ≤ 2 * W
+  CycleLengths.Raise.Prepared.fit : 3 * Finset.card J ≤ Q * L
+  CycleLengths.Raise.Prepared.wy : W ≤ y
+  CycleLengths.Raise.Prepared.mid : Finset.Ico (y - W) y ⊆ J
+  CycleLengths.Raise.Prepared.clean : Raise.Clean M (Raise.refinement K L) β X J
+  CycleLengths.Raise.Prepared.seed : 2 * β * ↑D ≤ Mesh.mean X J - β
+  CycleLengths.Raise.Prepared.sz : I.card ≤ m
+  CycleLengths.Raise.Prepared.pair : ∀ k ∈ I, Raise.Halves J Q (z k)
+  CycleLengths.Raise.Prepared.regular : ∀ k ∈ I, Raise.Clean M (Raise.refinement K L) β (E k) J
+  CycleLengths.Raise.Prepared.rich : ∀ k ∈ I, 12 * β ≤ Mesh.mean (E k) J ∧ 1 / ↑D + 3 * β ≤ Mesh.mean (E k) J
+  CycleLengths.Raise.Prepared.bound : Mesh.mean X J + ∑ k ∈ I, Mesh.mean (E k) J ≤ 1
+constructor:
+  CycleLengths.Raise.Prepared.mk.{u_1} {ι : Type u_1} {M D L e K m : ℕ} {β : ℚ} {J X : Mesh.Row} {W Q y : ℕ}
+    {I : Finset ι} {z : ι → ℕ} {E : ι → Mesh.Row} (scheme : Raise.Scheme M D L e K m β) (int : Mesh.Interval J)
+    (large : Raise.refinement K L * e ≤ Finset.card J) (ample : ↑M ≤ β * ↑(Finset.card J)) (kw : K ≤ W)
+    (le : W ≤ Finset.card J) (wide : Finset.card J ≤ 2 * W) (fit : 3 * Finset.card J ≤ Q * L) (wy : W ≤ y)
+    (mid : Finset.Ico (y - W) y ⊆ J) (clean : Raise.Clean M (Raise.refinement K L) β X J)
+    (seed : 2 * β * ↑D ≤ Mesh.mean X J - β) (sz : I.card ≤ m) (pair : ∀ k ∈ I, Raise.Halves J Q (z k))
+    (regular : ∀ k ∈ I, Raise.Clean M (Raise.refinement K L) β (E k) J)
+    (rich : ∀ k ∈ I, 12 * β ≤ Mesh.mean (E k) J ∧ 1 / ↑D + 3 * β ≤ Mesh.mean (E k) J)
+    (bound : Mesh.mean X J + ∑ k ∈ I, Mesh.mean (E k) J ≤ 1) : Raise.Prepared M D L e K m β J X W Q y I z E
+def CycleLengths.Raise.attainable.{u_1} : {ι : Type u_1} →
+  (M : ℕ) → [inst : NeZero M] → ℚ → Mesh.Row → Mesh.Row → ℕ → ℕ → ℕ → Finset ι → (ι → ℕ) → (ι → Mesh.Row) → Mesh.Row :=
+fun {ι} M [NeZero M] β J X W Q y I z E =>
+  Raise.sums (Raise.first W y X) (Raise.rightSets M β J Q z E) (Raise.leftSets M β J Q z E) I
+def CycleLengths.Raise.mass.{u_1} : {ι : Type u_1} → Mesh.Row → Mesh.Row → Finset ι → (ι → Mesh.Row) → ℕ :=
+fun {ι} J X I E => (J ∩ X).card + ∑ k ∈ I, (J ∩ E k).card
+def CycleLengths.Raise.loss : ℕ → ℕ → ℚ → ℚ :=
+fun D m β => (1 + 15 * ↑m + 33 * ↑D) * β
+CycleLengths.Raise.lemma3_8.{u_1} {ι : Type u_1} {I : Finset ι} {z : ι → ℕ} {E : ι → Mesh.Row} {M D L e K m W Q y o : ℕ}
+  {J X S : Mesh.Row} {β : ℚ} [NeZero M] (p : Raise.Prepared M D L e K m β J X W Q y I z E)
+  (cover : Raise.slide o (Raise.attainable M β J X W Q y I z E) ⊆ S) :
+  ∃ P,
+    Mesh.Tiling P (Finset.Ico o (o + W)) ∧
+      P.card ≤ K ∧
+        ↑(Raise.mass J X I E) ≤ ↑(∑ H ∈ P, Budget.credit S H) + ↑(Finset.card J - W) + (Raise.loss D m β + β) * ↑W
+structure CycleLengths.Raise.Slots.{u_1} {ι : Type u_1} (I : Finset ι) (z : ι → ℕ) (l t Q : ℕ) : Prop
+number of parameters: 6
+fields:
+  CycleLengths.Raise.Slots.left : ∀ i ∈ I, l + Q + 1 ≤ z i
+  CycleLengths.Raise.Slots.right : ∀ i ∈ I, z i + Q ≤ l + t
+  CycleLengths.Raise.Slots.dis : ∀ i ∈ I, ∀ j ∈ I, i ≠ j → z i + 2 * Q + 1 ≤ z j ∨ z j + 2 * Q + 1 ≤ z i
+constructor:
+  CycleLengths.Raise.Slots.mk.{u_1} {ι : Type u_1} {I : Finset ι} {z : ι → ℕ} {l t Q : ℕ}
+    (left : ∀ i ∈ I, l + Q + 1 ≤ z i) (right : ∀ i ∈ I, z i + Q ≤ l + t)
+    (dis : ∀ i ∈ I, ∀ j ∈ I, i ≠ j → z i + 2 * Q + 1 ≤ z j ∨ z j + 2 * Q + 1 ≤ z i) : Raise.Slots I z l t Q
+structure CycleLengths.Raise.Tuning (k m M D L e K : ℕ) (β : ℚ) : Prop
+number of parameters: 8
+fields:
+  CycleLengths.Raise.Tuning.plan : Raise.Scheme M D L e K m β
+  CycleLengths.Raise.Tuning.kp : 11 ≤ k
+  CycleLengths.Raise.Tuning.mp : 0 < m
+  CycleLengths.Raise.Tuning.lambda : L = 1000 * m * k
+  CycleLengths.Raise.Tuning.seed : 2 * β * ↑D ≤ 1 / ↑k - β
+  CycleLengths.Raise.Tuning.high : 12 * β ≤ 1 / ↑k
+  CycleLengths.Raise.Tuning.cap : 1 / ↑D + 3 * β ≤ 1 / ↑k
+  CycleLengths.Raise.Tuning.cost : (Raise.loss D m β + β) * ↑k ≤ ↑m + 1
+constructor:
+  CycleLengths.Raise.Tuning.mk {k m M D L e K : ℕ} {β : ℚ} (plan : Raise.Scheme M D L e K m β) (kp : 11 ≤ k)
+    (mp : 0 < m) (lambda : L = 1000 * m * k) (seed : 2 * β * ↑D ≤ 1 / ↑k - β) (high : 12 * β ≤ 1 / ↑k)
+    (cap : 1 / ↑D + 3 * β ≤ 1 / ↑k) (cost : (Raise.loss D m β + β) * ↑k ≤ ↑m + 1) : Raise.Tuning k m M D L e K β
+CycleLengths.Raise.choose_parameters {k m : ℕ} (kp : 11 ≤ k) (mp : 0 < m) :
+  let D := 4 * k;
+  let e := 100 * D * k;
+  ∃ K, Raise.Tuning k m e.factorial D (1000 * m * k) e K (1 / ↑e)
+CycleLengths.Raise.star_estimate.{u_1} {ι : Type u_1} {I : Finset ι} {E : ι → Mesh.Row} {M D L e K m k N l o : ℕ}
+  {J X S : Mesh.Row} {β : ℚ} [NeZero M] (u : Raise.Tuning k m M D L e K β) (big : Raise.cutoff k m M L e K ≤ N)
+  (cell : J = Finset.Ico l (l + N)) (sz : I.card ≤ m) (total : Raise.mass J X I E ≤ N)
+  (clean : Raise.Clean M (Raise.refinement K L) β X J) (rich : N ≤ k * (J ∩ X).card)
+  (cl : ∀ i ∈ I, Raise.Clean M (Raise.refinement K L) β (E i) J) (ri : ∀ i ∈ I, N ≤ k * (J ∩ E i).card)
+  (cover :
+    ∀ (z : ι → ℕ),
+      Raise.Slots I z l (Raise.inset N k) (Raise.halfWidth N k m) →
+        Raise.slide o
+            (Raise.attainable M β J X (N - 2 * Raise.inset N k) (Raise.halfWidth N k m) (l + N - Raise.inset N k) I z
+              E) ⊆
+          S) :
+  ∃ P,
+    Mesh.Tiling P (Finset.Ico o (o + (N - 2 * Raise.inset N k))) ∧
+      P.card ≤ K ∧ k * Raise.mass J X I E ≤ k * ∑ H ∈ P, Budget.credit S H + (m + 3) * N + 2 * k
+def CycleLengths.Segment.Saving.{u_1} : {V : Type u_1} →
+  {G : SimpleGraph V} → {n : ℕ} → Segment G n → ℕ → ℕ → ℕ → Prop :=
+fun {V} {G} {n} P a b s => ∃ k, a + k + s = b ∧ P.Piece a b k fun i => a ≤ i ∧ i ≤ b
+structure CycleLengths.Segment.Suffix.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} (P : Segment G n) (I : Mesh.Row)
+  (y j q : ℕ) : Prop
+number of parameters: 8
+fields:
+  CycleLengths.Segment.Suffix.mem : j ∈ I
+  CycleLengths.Segment.Suffix.start : y ≤ j
+  CycleLengths.Segment.Suffix.last : j ≤ n
+  CycleLengths.Segment.Suffix.path : P.Piece j n q fun i => y ≤ i ∧ (i ∈ I → i = j)
+  CycleLengths.Segment.Suffix.shortest : ∀ (k : ℕ), P.TailWalk I y k → q ≤ k
+constructor:
+  CycleLengths.Segment.Suffix.mk.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} {P : Segment G n} {I : Mesh.Row}
+    {y j q : ℕ} (mem : j ∈ I) (start : y ≤ j) (last : j ≤ n) (path : P.Piece j n q fun i => y ≤ i ∧ (i ∈ I → i = j))
+    (shortest : ∀ (k : ℕ), P.TailWalk I y k → q ≤ k) : P.Suffix I y j q
+structure CycleLengths.Segment.MarkedCell.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} (P : Segment G n)
+  (k m M D L e K : ℕ) (β : ℚ) (l N : ℕ) (J I : Mesh.Row) (E : ℕ → Mesh.Row) : Prop
+number of parameters: 17
+fields:
+  CycleLengths.Segment.MarkedCell.param : Raise.Tuning k m M D L e K β
+  CycleLengths.Segment.MarkedCell.cell : J = Finset.Ico l (l + N)
+  CycleLengths.Segment.MarkedCell.big : Raise.cutoff k m M L e K ≤ N
+  CycleLengths.Segment.MarkedCell.size : Finset.card I ≤ m
+  CycleLengths.Segment.MarkedCell.sum : Segment.leafCount J I E ≤ N
+  CycleLengths.Segment.MarkedCell.late : ∀ i ∈ I, l + N ≤ i ∧ i ≤ n
+  CycleLengths.Segment.MarkedCell.edge : ∀ i ∈ I, ∀ p ∈ J ∩ E i, G.Adj (P.v p) (P.v i)
+  CycleLengths.Segment.MarkedCell.clean : ∀ i ∈ I, Raise.Clean M (Raise.refinement K L) β (E i) J
+  CycleLengths.Segment.MarkedCell.rich : ∀ i ∈ I, N ≤ k * (J ∩ E i).card
+constructor:
+  CycleLengths.Segment.MarkedCell.mk.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} {P : Segment G n}
+    {k m M D L e K : ℕ} {β : ℚ} {l N : ℕ} {J I : Mesh.Row} {E : ℕ → Mesh.Row} (param : Raise.Tuning k m M D L e K β)
+    (cell : J = Finset.Ico l (l + N)) (big : Raise.cutoff k m M L e K ≤ N) (size : Finset.card I ≤ m)
+    (sum : Segment.leafCount J I E ≤ N) (late : ∀ i ∈ I, l + N ≤ i ∧ i ≤ n)
+    (edge : ∀ i ∈ I, ∀ p ∈ J ∩ E i, G.Adj (P.v p) (P.v i))
+    (clean : ∀ i ∈ I, Raise.Clean M (Raise.refinement K L) β (E i) J) (rich : ∀ i ∈ I, N ≤ k * (J ∩ E i).card) :
+    P.MarkedCell k m M D L e K β l N J I E
+CycleLengths.Segment.detours.{u_1} {V : Type u_1} {G : SimpleGraph V} {n a b Q l t : ℕ} {P : Segment G n} {I : Finset ℕ}
+  {z : ℕ → ℕ} {S : ℕ → Mesh.Row} {s : ℕ} (ab : a ≤ b) (bn : b ≤ n) (later : ∀ i ∈ I, b < i ∧ i ≤ n)
+  (slots : Raise.Slots I z l t Q) (lo : ∀ i ∈ I, a ≤ z i - 1 - Q) (up : ∀ i ∈ I, z i + Q - 1 ≤ b)
+  (edges : ∀ i ∈ I, ∀ w ∈ S i, P.Jump i (z i - 1 - Q) (z i + Q - 1) w) (hs : s ∈ ∑ i ∈ I, S i) :
+  ∃ k, a + k + s = b ∧ P.Piece a b k fun x => a ≤ x ∧ x ≤ b ∨ x ∈ I
+CycleLengths.Segment.shortest.{u_1} {V : Type u_1} {G : SimpleGraph V} {n y : ℕ} {I : Mesh.Row} (P : Segment G n)
+  (ne : Finset.Nonempty I) (onwards : ∀ i ∈ I, y ≤ i ∧ i ≤ n) : ∃ j q, P.Suffix I y j q
+CycleLengths.Segment.Suffix.attainable.{u_1} {V : Type u_1} {G : SimpleGraph V} {n y j q l t Q o s M N : ℕ}
+  {P : Segment G n} {I J : Mesh.Row} {E : ℕ → Mesh.Row} {β : ℚ} {z : ℕ → ℕ} [NeZero M] (a : P.Suffix I y j q)
+  (cell : J = Finset.Ico l (l + N)) (hy : y = l + N - t) (wide : 2 * t ≤ N) (later : ∀ i ∈ I, l + N ≤ i ∧ i ≤ n)
+  (edge : ∀ i ∈ I, ∀ p ∈ J ∩ E i, G.Adj (P.v p) (P.v i)) (pre : P.Saving 0 l s) (origin : o + y + q = n + s)
+  (slots : Raise.Slots (Finset.erase I j) z l t Q) :
+  Raise.slide o (Raise.attainable M β J (E j) (N - 2 * t) Q y (Finset.erase I j) z E) ⊆ P.savings
+CycleLengths.Segment.MarkedCell.savings.{u_1} {V : Type u_1} {G : SimpleGraph V} {n y j q l k m e K D L o s M N : ℕ}
+  {P : Segment G n} {I J : Mesh.Row} {E : ℕ → Mesh.Row} {β : ℚ} (h : P.MarkedCell k m M D L e K β l N J I E)
+  (a : P.Suffix I y j q) (hy : y = l + N - Raise.inset N k) (pre : P.Saving 0 l s) (origin : o + y + q = n + s) :
+  ∃ F,
+    Mesh.Tiling F (Finset.Ico o (o + (N - 2 * Raise.inset N k))) ∧
+      F.card ≤ K ∧ k * Segment.leafCount J I E ≤ k * ∑ H ∈ F, Budget.credit P.savings H + (m + 3) * N + 2 * k
+structure CycleLengths.Segment.Reserve.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} (P : Segment G n) (F : Mesh.Row)
+  (A : ℕ → ℕ) (B : ℕ) : Prop
+number of parameters: 7
+fields:
+  CycleLengths.Segment.Reserve.zero : A 0 = 0
+  CycleLengths.Segment.Reserve.mono : Monotone A
+  CycleLengths.Segment.Reserve.bound : ∀ t ≤ n, A t ≤ t
+  CycleLengths.Segment.Reserve.step : ∀ (s t : ℕ), s ≤ t → t ≤ n → A t + (Finset.Ico s t ∩ F).card + s ≤ A s + t + B
+  CycleLengths.Segment.Reserve.near : ∀ (s t : ℕ),
+      s ≤ t → t ≤ n → ∃ r, P.Saving s t r ∧ A s + r ≤ A t ∧ A t ≤ A s + r + B
+  CycleLengths.Segment.Reserve.fill : ∀ t ≤ n, ∃ E, Finset.card E ≤ B ∧ ∀ r ≤ A t, r % 2 = 0 → r ∉ E → P.Saving 0 t r
+constructor:
+  CycleLengths.Segment.Reserve.mk.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} {P : Segment G n} {F : Mesh.Row}
+    {A : ℕ → ℕ} {B : ℕ} (zero : A 0 = 0) (mono : Monotone A) (bound : ∀ t ≤ n, A t ≤ t)
+    (step : ∀ (s t : ℕ), s ≤ t → t ≤ n → A t + (Finset.Ico s t ∩ F).card + s ≤ A s + t + B)
+    (near : ∀ (s t : ℕ), s ≤ t → t ≤ n → ∃ r, P.Saving s t r ∧ A s + r ≤ A t ∧ A t ≤ A s + r + B)
+    (fill : ∀ t ≤ n, ∃ E, Finset.card E ≤ B ∧ ∀ r ≤ A t, r % 2 = 0 → r ∉ E → P.Saving 0 t r) : P.Reserve F A B
+structure CycleLengths.Segment.Earlier.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} (P : Segment G n) (C : Mesh.Row)
+  (E : ℕ → Mesh.Row) : Prop
+number of parameters: 6
+fields:
+  CycleLengths.Segment.Earlier.dis : (↑C).PairwiseDisjoint E
+  CycleLengths.Segment.Earlier.bound : ∀ i ∈ C, i ≤ n
+  CycleLengths.Segment.Earlier.edge : ∀ i ∈ C, ∀ x ∈ E i, x < i ∧ G.Adj (P.v x) (P.v i)
+constructor:
+  CycleLengths.Segment.Earlier.mk.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} {P : Segment G n} {C : Mesh.Row}
+    {E : ℕ → Mesh.Row} (dis : (↑C).PairwiseDisjoint E) (bound : ∀ i ∈ C, i ≤ n)
+    (edge : ∀ i ∈ C, ∀ x ∈ E i, x < i ∧ G.Adj (P.v x) (P.v i)) : P.Earlier C E
+structure CycleLengths.Budget.Family (P : Finset Budget.Row) (H : Budget.Row) : Prop
+number of parameters: 2
+fields:
+  CycleLengths.Budget.Family.sub : ∀ A ∈ P, A ⊆ H
+  CycleLengths.Budget.Family.dis : (↑P).PairwiseDisjoint id
+  CycleLengths.Budget.Family.int : ∀ A ∈ P, Mesh.Interval A
+  CycleLengths.Budget.Family.ne : ∀ A ∈ P, Finset.Nonempty A
+constructor:
+  CycleLengths.Budget.Family.mk {P : Finset Budget.Row} {H : Budget.Row} (sub : ∀ A ∈ P, A ⊆ H)
+    (dis : (↑P).PairwiseDisjoint id) (int : ∀ A ∈ P, Mesh.Interval A) (ne : ∀ A ∈ P, Finset.Nonempty A) :
+    Budget.Family P H
+CycleLengths.Segment.marked_credit.{u} (m d : ℕ) (dp : 0 < d) :
+  ∃ t N,
+    ∀ (n : ℕ),
+      N ≤ n + 1 →
+        ∀ {V : Type u} {G : SimpleGraph V} (P : Segment G n) (C : Mesh.Row) (E : ℕ → Mesh.Row) (A : ℕ → ℕ) (B : ℕ),
+          P.Earlier C E →
+            Finset.card C ≤ m →
+              P.Reserve (Finset.biUnion C E) A B →
+                ∃ F,
+                  Budget.Family F (Finset.Ico (A n) n) ∧
+                    F.card ≤ t ∧ (Finset.biUnion C E).card ≤ Budget.total P.savings F + (n + 1) / d + t * (B + 1)
+structure CycleLengths.EvenSums.Mixed.{u_1} {ι : Type u_1} (I : Finset ι) (U : ι → Budget.Row) (w : ι → ℕ) (g h : ℕ) :
+  Prop
+number of parameters: 6
+fields:
+  CycleLengths.EvenSums.Mixed.gp : 0 < g
+  CycleLengths.EvenSums.Mixed.rich : ∀ i ∈ I, Dense.Rich g h 1 (U i) ∨ Dense.Rich g h 2 (U i)
+  CycleLengths.EvenSums.Mixed.cap : ∀ i ∈ I, w i ≤ Dense.top (U i)
+constructor:
+  CycleLengths.EvenSums.Mixed.mk.{u_1} {ι : Type u_1} {I : Finset ι} {U : ι → Budget.Row} {w : ι → ℕ} {g h : ℕ}
+    (gp : 0 < g) (rich : ∀ i ∈ I, Dense.Rich g h 1 (U i) ∨ Dense.Rich g h 2 (U i))
+    (cap : ∀ i ∈ I, w i ≤ Dense.top (U i)) : EvenSums.Mixed I U w g h
+structure CycleLengths.Segment.Chain.{u_1, u_2} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} {ι : Type u_2}
+  (P : Segment G n) (I : Finset ι) (l r w : ι → ℕ) (U : ι → Mesh.Row) (g h : ℕ) (F : Mesh.Row) : Prop
+number of parameters: 13
+fields:
+  CycleLengths.Segment.Chain.sep : Segment.Ordered I l r
+  CycleLengths.Segment.Chain.bd : ∀ i ∈ I, l i < r i ∧ r i ≤ n ∧ r i - l i ≤ h
+  CycleLengths.Segment.Chain.amt : ∀ i ∈ I, w i ≤ r i - l i
+  CycleLengths.Segment.Chain.room : ∀ i ∈ I, w i + (Finset.Icc (l i) (r i) ∩ F).card ≤ r i - l i + 1
+  CycleLengths.Segment.Chain.use : ∀ i ∈ I, ∀ z ∈ U i, P.Saving (l i) (r i) z
+  CycleLengths.Segment.Chain.mix : EvenSums.Mixed I U w g h
+constructor:
+  CycleLengths.Segment.Chain.mk.{u_1, u_2} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} {ι : Type u_2} {P : Segment G n}
+    {I : Finset ι} {l r w : ι → ℕ} {U : ι → Mesh.Row} {g h : ℕ} {F : Mesh.Row} (sep : Segment.Ordered I l r)
+    (bd : ∀ i ∈ I, l i < r i ∧ r i ≤ n ∧ r i - l i ≤ h) (amt : ∀ i ∈ I, w i ≤ r i - l i)
+    (room : ∀ i ∈ I, w i + (Finset.Icc (l i) (r i) ∩ F).card ≤ r i - l i + 1)
+    (use : ∀ i ∈ I, ∀ z ∈ U i, P.Saving (l i) (r i) z) (mix : EvenSums.Mixed I U w g h) : P.Chain I l r w U g h F
+CycleLengths.EvenSums.Mixed.all.{u_1} {ι : Type u_1} {I : Finset ι} {U : ι → Budget.Row} {w : ι → ℕ} {g h : ℕ}
+  (p : EvenSums.Mixed I U w g h) :
+  (∃ E, Finset.card E ≤ EvenSums.waste g h ∧ ∀ r ≤ ∑ i ∈ I, w i, r % 2 = 0 → r ∉ E → r ∈ ∑ i ∈ I, U i) ∧
+    (∃ r ∈ ∑ i ∈ I, U i, r ≤ ∑ i ∈ I, w i ∧ ∑ i ∈ I, w i ≤ r + EvenSums.waste g h) ∧
+      ∑ i ∈ I, w i + ∑ i ∈ EvenSums.firstGroup I U, w i ≤
+        2 * (EvenSums.upto (∑ i ∈ I, w i) (∑ i ∈ I, U i)).card + EvenSums.waste g h
+CycleLengths.Segment.Chain.reserve.{u_1, u_2} {V : Type u_1} {G : SimpleGraph V} {n g h : ℕ} {P : Segment G n}
+  {ι : Type u_2} {I : Finset ι} {l r w : ι → ℕ} {U : ι → Mesh.Row} {F : Mesh.Row} (c : P.Chain I l r w U g h F) :
+  P.Reserve F (Segment.accum I r w) (Segment.slack g h)
+structure CycleLengths.Segment.Singles.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} (P : Segment G n)
+  (I : Finset (Segment.Slice n)) (K : Mesh.Row) (h : ℕ) : Prop
+number of parameters: 7
+fields:
+  CycleLengths.Segment.Singles.sep : Segment.Ordered I Segment.Slice.lo Segment.Slice.hi
+  CycleLengths.Segment.Singles.size : ∀ i ∈ I, i.size ≤ h
+  CycleLengths.Segment.Singles.count : ∀ i ∈ I, Segment.Slice.count K i ≤ Segment.covered (P.cutPath i).chords
+constructor:
+  CycleLengths.Segment.Singles.mk.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} {P : Segment G n}
+    {I : Finset (Segment.Slice n)} {K : Mesh.Row} {h : ℕ} (sep : Segment.Ordered I Segment.Slice.lo Segment.Slice.hi)
+    (size : ∀ i ∈ I, i.size ≤ h) (count : ∀ i ∈ I, Segment.Slice.count K i ≤ Segment.covered (P.cutPath i).chords) :
+    P.Singles I K h
+structure CycleLengths.Segment.Batch.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} (P : Segment G n)
+  (I : Finset (Segment.Slice n)) (K F : Mesh.Row) (b D h : ℕ) (A : ℕ → ℕ) (a : ℕ) (f : Segment.Slice n → ℕ)
+  (Z : Mesh.Row) : Prop
+number of parameters: 14
+fields:
+  CycleLengths.Segment.Batch.reserve : P.Reserve F A (Segment.slack (b * D) h)
+  CycleLengths.Segment.Batch.cut : a ≤ A n
+  CycleLengths.Segment.Batch.localSave : ∀ i ∈ I, P.Saving i.lo i.hi (f i)
+  CycleLengths.Segment.Batch.order : a ≤ ∑ i ∈ I, f i
+  CycleLengths.Segment.Batch.record : Z ⊆ Finset.Ico a (∑ i ∈ I, f i) ∩ P.savings
+  CycleLengths.Segment.Batch.spaced : Segment.Separated Z
+  CycleLengths.Segment.Batch.count : ∑ i ∈ I, Segment.Slice.count K i ≤
+      6 * Budget.num P.savings (Finset.Ico 0 a) + 4 * Finset.card Z + Segment.singleError I h b D
+  CycleLengths.Segment.Batch.sharp : ∑ i ∈ I, Segment.Slice.count K i ≤
+      5 * Budget.num P.savings (Finset.Ico 0 a) + Segment.nu P.chords + 4 * Finset.card Z + Segment.singleError I h b D
+constructor:
+  CycleLengths.Segment.Batch.mk.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} {P : Segment G n}
+    {I : Finset (Segment.Slice n)} {K F : Mesh.Row} {b D h : ℕ} {A : ℕ → ℕ} {a : ℕ} {f : Segment.Slice n → ℕ}
+    {Z : Mesh.Row} (reserve : P.Reserve F A (Segment.slack (b * D) h)) (cut : a ≤ A n)
+    (localSave : ∀ i ∈ I, P.Saving i.lo i.hi (f i)) (order : a ≤ ∑ i ∈ I, f i)
+    (record : Z ⊆ Finset.Ico a (∑ i ∈ I, f i) ∩ P.savings) (spaced : Segment.Separated Z)
+    (count :
+      ∑ i ∈ I, Segment.Slice.count K i ≤
+        6 * Budget.num P.savings (Finset.Ico 0 a) + 4 * Finset.card Z + Segment.singleError I h b D)
+    (sharp :
+      ∑ i ∈ I, Segment.Slice.count K i ≤
+        5 * Budget.num P.savings (Finset.Ico 0 a) + Segment.nu P.chords + 4 * Finset.card Z +
+          Segment.singleError I h b D) :
+    P.Batch I K F b D h A a f Z
+CycleLengths.Segment.nu_sum.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} {I : Finset (Segment.Slice n)}
+  (P : Segment G n) (d : Segment.Ordered I Segment.Slice.lo Segment.Slice.hi) :
+  ∑ i ∈ I, P.localNu i ≤ Segment.nu P.chords
+CycleLengths.Segment.Singles.process.{u_1} {V : Type u_1} {G : SimpleGraph V} {n h b D : ℕ} {P : Segment G n}
+  {F K : Mesh.Row} {I : Finset (Segment.Slice n)} (s : P.Singles I K h) (dis : Disjoint K F) (bp : 0 < b) (dp : 0 < D)
+  (lin : ∀ i ∈ I, Segment.covered (P.cutPath i).chords ≤ D * (P.localSet i).card) :
+  ∃ A a f Z, P.Batch I K F b D h A a f Z
+structure CycleLengths.Paired.Specs (a k c : ℕ) (T A : Mesh.Row) : Prop
+number of parameters: 5
+fields:
+  CycleLengths.Paired.Specs.pos : 0 < a
+  CycleLengths.Paired.Specs.small : k ≤ a + 1
+  CycleLengths.Paired.Specs.link : ∀ t ∈ T, 1 ≤ t ∧ t ≤ a
+  CycleLengths.Paired.Specs.zero : 0 ∈ A
+  CycleLengths.Paired.Specs.cost : ∀ j ∈ A, j < a
+  CycleLengths.Paired.Specs.first : k ≤ 4 * Finset.card T + c * (Finset.card A - 1)
+  CycleLengths.Paired.Specs.second : ∀ (d : ℕ), 0 < d → (∀ j ∈ A, d ∣ j) → k ≤ 4 * (residues d T).card * (a / d + 1)
+constructor:
+  CycleLengths.Paired.Specs.mk {a k c : ℕ} {T A : Mesh.Row} (pos : 0 < a) (small : k ≤ a + 1)
+    (link : ∀ t ∈ T, 1 ≤ t ∧ t ≤ a) (zero : 0 ∈ A) (cost : ∀ j ∈ A, j < a)
+    (first : k ≤ 4 * Finset.card T + c * (Finset.card A - 1))
+    (second : ∀ (d : ℕ), 0 < d → (∀ j ∈ A, d ∣ j) → k ≤ 4 * (residues d T).card * (a / d + 1)) : Paired.Specs a k c T A
+structure CycleLengths.Paired.Run.{u_1} {ι : Type u_1} [LinearOrder ι] (I : Finset ι) (s L c h : ℕ) (a w k : ι → ℕ)
+  (T J : ι → Mesh.Row) (S : Mesh.Row) : Prop
+number of parameters: 13
+fields:
+  CycleLengths.Paired.Run.spec : ∀ i ∈ I, Paired.Specs (a i) (k i) c (T i) (J i)
+  CycleLengths.Paired.Run.cap : ∀ i ∈ I, a i + 1 ≤ h
+  CycleLengths.Paired.Run.fit : ∀ i ∈ I, s + a i ≤ w i ∧ w i ≤ L
+  CycleLengths.Paired.Run.order : ∀ i ∈ I, ∀ j ∈ I, i < j → w j + a i ≤ w i
+  CycleLengths.Paired.Run.reach : ∀ i ∈ I, ∀ t ∈ T i, ∀ y ∈ ∑ j ∈ Paired.prev I i, J j, w i + y - t ∈ S
+constructor:
+  CycleLengths.Paired.Run.mk.{u_1} {ι : Type u_1} [LinearOrder ι] {I : Finset ι} {s L c h : ℕ} {a w k : ι → ℕ}
+    {T J : ι → Mesh.Row} {S : Mesh.Row} (spec : ∀ i ∈ I, Paired.Specs (a i) (k i) c (T i) (J i))
+    (cap : ∀ i ∈ I, a i + 1 ≤ h) (fit : ∀ i ∈ I, s + a i ≤ w i ∧ w i ≤ L)
+    (order : ∀ i ∈ I, ∀ j ∈ I, i < j → w j + a i ≤ w i)
+    (reach : ∀ i ∈ I, ∀ t ∈ T i, ∀ y ∈ ∑ j ∈ Paired.prev I i, J j, w i + y - t ∈ S) : Paired.Run I s L c h a w k T J S
+def CycleLengths.Paired.Account : Mesh.Row → ℕ → ℕ → ℕ → ℕ → ℕ → Prop :=
+fun S s t h m e =>
+  ∃ F, Budget.Family F (Finset.Ico s t) ∧ (∀ H ∈ F, Finset.card H ≤ h) ∧ m ≤ ∑ H ∈ F, Paired.pay S H + e
+CycleLengths.Paired.middle.{u_1} {ι : Type u_1} {I : Finset ι} {J : ι → Mesh.Row} {h g d : ℕ} (gp : 0 < g) (dp : 0 < d)
+  (dh : d ≤ h) (r : ∀ i ∈ I, Paired.Wide g h d (J i)) (size : I.card = Paired.quota g) :
+  ∃ f, (∀ i ∈ I, f i ∈ J i) ∧ Paired.Flexible I J f h d
+CycleLengths.Paired.choose.{u_1} {ι : Type u_1} {I : Finset ι} {J : ι → Mesh.Row} {g : ℕ} [LinearOrder ι] (gp : 0 < g)
+  (z : ∀ i ∈ I, 0 ∈ J i) (h : ℕ) : ∃ E f, Paired.Choice I J g h E f
+CycleLengths.Paired.Specs.payment.{u_1} {ι : Type u_1} {I : Finset ι} {J : ι → Mesh.Row} {f : ι → ℕ} {b h u a k c : ℕ}
+  {S T A : Mesh.Row} (s : Paired.Specs a k c T A) (bp : 0 < b) (hp : 0 < h) (sz : a ≤ h) (le : a ≤ u)
+  (hf : ∀ i ∈ I, f i ∈ J i) (flex : ∀ (d : ℕ), Paired.Wide (b * c) h d A → Paired.Flexible I J f h d)
+  (reach : ∀ t ∈ T, ∀ y ∈ ∑ i ∈ I, J i, ∀ (x : ℕ), y + x = ∑ i ∈ I, f i + t → u - x ∈ S) :
+  k ≤ Paired.pay S (Paired.slot u a) + Paired.tax b c h
+CycleLengths.Paired.Run.shift_order.{u_1} {ι : Type u_1} [LinearOrder ι] {I E : Finset ι} {J T : ι → Mesh.Row}
+  {f a w k : ι → ℕ} {h g s L c : ℕ} {S : Mesh.Row} {i j : ι} (r : Paired.Run I s L c h a w k T J S)
+  (u : Paired.Choice I J g h E f) (hi : i ∈ I \ E) (hj : j ∈ I) (lt : i < j) :
+  Paired.shift I w f j + a i ≤ Paired.shift I w f i
+CycleLengths.Paired.Run.account.{u_1} {ι : Type u_1} [LinearOrder ι] {I : Finset ι} {J T : ι → Mesh.Row} {a w k : ι → ℕ}
+  {b h s L c t : ℕ} {S : Mesh.Row} (r : Paired.Run I s L c h a w k T J S) (bp : 0 < b) (cp : 0 < c) (hp : 0 < h)
+  (le : L ≤ t + h) : Paired.Account S s t h (∑ i ∈ I, k i) (I.card * Paired.tax b c h + Paired.charge b c h)
+CycleLengths.Budget.overall {F : Finset Budget.Row} {Z S : Budget.Row} {h m e a b n : ℕ} (l : a ≤ b) (u : b ≤ n)
+  (sub : Z ⊆ Finset.Ico a b ∩ S) (sep : Segment.Separated Z) (p : Paired.Account S b n h m e)
+  (f : Budget.Family F (Finset.Ico a n)) :
+  6 * Budget.num S (Finset.Ico 0 a) + 4 * Finset.card Z + m + 2 * Budget.total S F ≤
+      6 * Finset.card S + e + F.card * (16 + 2 * h) ∧
+    5 * Budget.num S (Finset.Ico 0 a) + 4 * Finset.card Z + m ≤ 5 * Finset.card S + e
+CycleLengths.Segment.Batch.budget.{u_1} {V : Type u_1} {G : SimpleGraph V} {n a h b D m e : ℕ} {P : Segment G n}
+  {F K Z : Mesh.Row} {I : Finset (Segment.Slice n)} {A : ℕ → ℕ} {f : Segment.Slice n → ℕ}
+  (r : P.Batch I K F b D h A a f Z) (sing : P.Singles I K h) (p : Paired.Account P.savings (∑ i ∈ I, f i) n h m e)
+  {U : Finset Mesh.Row} (v : Budget.Family U (Finset.Ico (A n) n)) :
+  let M := ∑ i ∈ I, Segment.Slice.count K i + m;
+  M + 2 * Budget.total P.savings U ≤ 6 * P.savings.card + Segment.singleError I h b D + e + U.card * (16 + 2 * h) ∧
+    M ≤ 5 * P.savings.card + Segment.nu P.chords + Segment.singleError I h b D + e
+structure CycleLengths.Segment.Live.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} (P : Segment G n)
+  (X : Segment.Duo n) (K : Links.Row) (h : ℕ) : Prop
+number of parameters: 7
+fields:
+  CycleLengths.Segment.Live.size : X.width + 1 ≤ h
+  CycleLengths.Segment.Live.link : ∃ x y, (P.tracks X).Valid x y
+  CycleLengths.Segment.Live.covered : Segment.Duo.count K X ≤ (P.tracks X).covered
+constructor:
+  CycleLengths.Segment.Live.mk.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} {P : Segment G n} {X : Segment.Duo n}
+    {K : Links.Row} {h : ℕ} (size : X.width + 1 ≤ h) (link : ∃ x y, (P.tracks X).Valid x y)
+    (covered : Segment.Duo.count K X ≤ (P.tracks X).covered) : P.Live X K h
+CycleLengths.Segment.Live.spec.{u_1} {V : Type u_1} {G : SimpleGraph V} {n h : ℕ} {P : Segment G n} {K : Links.Row}
+  {X : Segment.Duo n} (r : P.Live X K h) :
+  Paired.Specs X.width (Segment.Duo.count K X) Segment.coeff (P.throughSet X) (P.dual X)
+CycleLengths.Segment.through_save.{u_1} {V : Type u_1} {G : SimpleGraph V} {n h k : ℕ} {P : Segment G n} {K : Links.Row}
+  {X : Segment.Duo n} (r : P.Live X K h) (ht : k ∈ P.throughSet X) : P.Saving X.L.lo X.R.hi (X.R.hi - X.L.lo - k)
+CycleLengths.Segment.wrap.{u_1} {V : Type u_1} {G : SimpleGraph V} {n j z : ℕ} {P : Segment G n} {X : Segment.Duo n}
+  (hj : j ∈ P.dual X) (mid : P.Saving X.L.hi X.R.lo z) : P.Saving X.L.lo X.R.hi (z + j)
+structure CycleLengths.Segment.Sheet.Valid.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} (D : Segment.Sheet)
+  (P : Segment G n) (Y : Segment.Slice n) (h s m l : ℕ) : Prop
+number of parameters: 10
+fields:
+  CycleLengths.Segment.Sheet.Valid.start : P.Saving Y.lo Y.hi s
+  CycleLengths.Segment.Sheet.Valid.key : ∀ i ∈ D.I, Y.lo ≤ i
+  CycleLengths.Segment.Sheet.Valid.size : Finset.card D.I = l
+  CycleLengths.Segment.Sheet.Valid.mass : ∑ i ∈ D.I, D.k i = m
+  CycleLengths.Segment.Sheet.Valid.spec : ∀ i ∈ D.I, Paired.Specs (D.a i) (D.k i) Segment.coeff (D.T i) (D.J i)
+  CycleLengths.Segment.Sheet.Valid.cap : ∀ i ∈ D.I, D.a i + 1 ≤ h
+  CycleLengths.Segment.Sheet.Valid.fit : ∀ i ∈ D.I, s + D.a i ≤ D.w i ∧ Y.lo + D.w i ≤ Y.hi
+  CycleLengths.Segment.Sheet.Valid.order : ∀ i ∈ D.I, ∀ j ∈ D.I, i < j → D.w j + D.a i ≤ D.w i
+  CycleLengths.Segment.Sheet.Valid.reach : ∀ i ∈ D.I,
+      ∀ t ∈ D.T i, ∀ y ∈ ∑ j ∈ Paired.prev D.I i, D.J j, ∃ v, v + t = D.w i + y ∧ P.Saving Y.lo Y.hi v
+constructor:
+  CycleLengths.Segment.Sheet.Valid.mk.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} {D : Segment.Sheet}
+    {P : Segment G n} {Y : Segment.Slice n} {h s m l : ℕ} (start : P.Saving Y.lo Y.hi s) (key : ∀ i ∈ D.I, Y.lo ≤ i)
+    (size : Finset.card D.I = l) (mass : ∑ i ∈ D.I, D.k i = m)
+    (spec : ∀ i ∈ D.I, Paired.Specs (D.a i) (D.k i) Segment.coeff (D.T i) (D.J i)) (cap : ∀ i ∈ D.I, D.a i + 1 ≤ h)
+    (fit : ∀ i ∈ D.I, s + D.a i ≤ D.w i ∧ Y.lo + D.w i ≤ Y.hi)
+    (order : ∀ i ∈ D.I, ∀ j ∈ D.I, i < j → D.w j + D.a i ≤ D.w i)
+    (reach :
+      ∀ i ∈ D.I, ∀ t ∈ D.T i, ∀ y ∈ ∑ j ∈ Paired.prev D.I i, D.J j, ∃ v, v + t = D.w i + y ∧ P.Saving Y.lo Y.hi v) :
+    D.Valid P Y h s m l
+CycleLengths.Segment.Sheet.Valid.enclose.{u_1} {V : Type u_1} {G : SimpleGraph V} {n h s m l e g : ℕ} {P : Segment G n}
+  {X : Segment.Duo n} {Y : Segment.Slice n} {K : Mesh.Row} {D : Segment.Sheet} (u : D.Valid P Y h s m l)
+  (v : P.Live X K h) (left : P.Saving X.L.hi Y.lo e) (right : P.Saving Y.hi X.R.lo g) (strict : 0 < l → X.L.hi < Y.lo) :
+  (D.push P X K (e + g)).Valid P X.outer h (e + g + s) (Segment.Duo.count K X + m) (l + 1)
+inductive CycleLengths.Segment.Band.{u_1} : {V : Type u_1} →
+  {G : SimpleGraph V} →
+    {n : ℕ} → Segment G n → Mesh.Row → ℕ → Segment.Slice n → Segment.Slice n → Finset (Segment.Slice n) → ℕ → ℕ → Prop
+number of parameters: 7
+constructors:
+CycleLengths.Segment.Band.base : ∀ {V : Type u_1} {G : SimpleGraph V} {n : ℕ} {P : Segment G n} {K : Mesh.Row} {h : ℕ}
+  {Y : Segment.Slice n}, P.Band K h Y Y ∅ 0 0
+CycleLengths.Segment.Band.step : ∀ {V : Type u_1} {G : SimpleGraph V} {n : ℕ} {P : Segment G n} {K : Mesh.Row} {h : ℕ}
+  {Y Z : Segment.Slice n} {I : Finset (Segment.Slice n)} {m l : ℕ},
+  P.Band K h Y Z I m l →
+    ∀ (X : Segment.Duo n),
+      P.Live X K h →
+        ∀ (B C : Finset (Segment.Slice n)),
+          Segment.FitsGap B X.L.hi Z.lo →
+            Segment.FitsGap C Z.hi X.R.lo →
+              (0 < l → X.L.hi < Z.lo ∧ Z.hi < X.R.lo) →
+                Disjoint B C → Disjoint (B ∪ C) I → P.Band K h Y X.outer (B ∪ C ∪ I) (Segment.Duo.count K X + m) (l + 1)
+CycleLengths.Segment.Band.build.{u_1} {V : Type u_1} {G : SimpleGraph V} {n h m l s : ℕ} {P : Segment G n}
+  {Y Z : Segment.Slice n} {K : Mesh.Row} {I : Finset (Segment.Slice n)} {f : Segment.Slice n → ℕ}
+  (q : P.Band K h Y Z I m l) (w : P.Prepared I f) (z : P.Saving Y.lo Y.hi s) :
+  ∃ D,
+    D.Valid P Z h (∑ i ∈ I, f i + s) m l ∧
+      ∃ t, ∑ i ∈ I, f i + s ≤ t ∧ P.Saving Z.lo Z.hi t ∧ (0 < l → Z.hi - Z.lo ≤ t + h)
+CycleLengths.Segment.Band.process.{u_1} {V : Type u_1} {G : SimpleGraph V} {n h m l s b : ℕ} {P : Segment G n}
+  {Y Z : Segment.Slice n} {K : Mesh.Row} {I : Finset (Segment.Slice n)} {f : Segment.Slice n → ℕ}
+  (q : P.Band K h Y Z I m l) (w : P.Prepared I f) (z : P.Saving Y.lo Y.hi s) (pos : 0 < l) (bp : 0 < b) (hp : 0 < h) :
+  ∃ t,
+    ∑ i ∈ I, f i + s ≤ t ∧
+      P.Saving Z.lo Z.hi t ∧
+        ∀ (r : ℕ),
+          P.AllowsOffset Z r →
+            Paired.Account P.savings (r + (∑ i ∈ I, f i + s)) (r + t) h m
+              (l * Paired.tax b Segment.coeff h + Paired.charge b Segment.coeff h)
+inductive CycleLengths.Segment.Layout.{u_1} : {V : Type u_1} →
+  {G : SimpleGraph V} →
+    {n : ℕ} → Segment G n → Mesh.Row → ℕ → Segment.Slice n → Finset (Segment.Slice n) → ℕ → ℕ → ℕ → Prop
+number of parameters: 6
+constructors:
+CycleLengths.Segment.Layout.flat : ∀ {V : Type u_1} {G : SimpleGraph V} {n : ℕ} {P : Segment G n} {K : Mesh.Row} {h : ℕ}
+  {Y : Segment.Slice n} {I : Finset (Segment.Slice n)}, Segment.FitsGap I Y.lo Y.hi → P.Layout K h Y I 0 0 0
+CycleLengths.Segment.Layout.grow : ∀ {V : Type u_1} {G : SimpleGraph V} {n : ℕ} {P : Segment G n} {K : Mesh.Row} {h : ℕ}
+  {X Y : Segment.Slice n} {I : Finset (Segment.Slice n)} {m l g : ℕ},
+  P.Layout K h X I m l g → Y.lo ≤ X.lo → X.hi ≤ Y.hi → P.Layout K h Y I m l g
+CycleLengths.Segment.Layout.join : ∀ {V : Type u_1} {G : SimpleGraph V} {n : ℕ} {P : Segment G n} {K : Mesh.Row} {h : ℕ}
+  {X Y Z : Segment.Slice n} {I J : Finset (Segment.Slice n)} {m l g u v d : ℕ},
+  P.Layout K h X I m l g →
+    P.Layout K h Y J u v d →
+      Disjoint I J → Z.lo ≤ X.lo → X.hi ≤ Y.lo → Y.hi ≤ Z.hi → P.Layout K h Z (I ∪ J) (m + u) (l + v) (g + d)
+CycleLengths.Segment.Layout.nest : ∀ {V : Type u_1} {G : SimpleGraph V} {n : ℕ} {P : Segment G n} {K : Mesh.Row} {h : ℕ}
+  {X Y : Segment.Slice n} {I J : Finset (Segment.Slice n)} {m l g u v : ℕ},
+  P.Layout K h X I m l g → P.Band K h X Y J u v → Disjoint J I → 0 < v → P.Layout K h Y (J ∪ I) (m + u) (l + v) (g + 1)
+CycleLengths.Segment.Layout.execute.{u_1} {V : Type u_1} {G : SimpleGraph V} {n h m l b g : ℕ} {P : Segment G n}
+  {Y : Segment.Slice n} {K : Mesh.Row} {I : Finset (Segment.Slice n)} {f : Segment.Slice n → ℕ}
+  (q : P.Layout K h Y I m l g) (w : P.Prepared I f) (bp : 0 < b) (hp : 0 < h) :
+  ∃ t, P.Done Y h (∑ x ∈ I, f x) t m (Segment.pairError l g b h)
+CycleLengths.Segment.Layout.process.{u_1} {V : Type u_1} {G : SimpleGraph V} {n h m l b g : ℕ} {P : Segment G n}
+  {Y : Segment.Slice n} {K : Mesh.Row} {I : Finset (Segment.Slice n)} {f : Segment.Slice n → ℕ}
+  (q : P.Layout K h Y I m l g) (w : P.Prepared I f) (bp : 0 < b) (hp : 0 < h) :
+  Paired.Account P.savings (∑ x ∈ I, f x) n h m (Segment.pairError l g b h)
+def CycleLengths.Segment.Partition.{u_1} : {V : Type u_1} →
+  {G : SimpleGraph V} → {n : ℕ} → Segment G n → Mesh.Row → ℕ → ℕ → ℕ → ℕ → Prop :=
+fun {V} {G} {n} P K h j l g =>
+  K ⊆ Finset.range (n + 1) ∧
+    ∃ I Y m,
+      I.card = j ∧ P.Singles I K h ∧ P.Layout K h Y I m l g ∧ Finset.card K ≤ ∑ i ∈ I, Segment.Slice.count K i + m
+CycleLengths.Segment.Opposite.savings_eq.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} {P Q : Segment G n}
+  (o : P.Opposite Q) : P.savings = Q.savings
+CycleLengths.Segment.Partition.reflected.{u_1} {V : Type u_1} {G : SimpleGraph V} {n h l j g : ℕ} {P : Segment G n}
+  {K : Mesh.Row} (p : P.Partition K h j l g) : P.flip.Ready (Segment.reflect n K) h j l g
+def CycleLengths.Segment.countError : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ :=
+fun n h j l g b D t d =>
+  j * (h / b) + 10 * Segment.slack (b * D) h + Segment.pairError l g b h + t * (16 + 2 * h) +
+    2 * ((n + 1) / d + t * (Segment.slack (b * D) h + 1))
+CycleLengths.Segment.count_finite.{u} (m d : ℕ) (dp : 0 < d) :
+  ∃ D t N,
+    0 < D ∧
+      ∀ (n h j l g b : ℕ),
+        N ≤ n + 1 →
+          0 < b →
+            0 < h →
+              ∀ {V : Type u} {G : SimpleGraph V} (P : Segment G n) (K C U : Mesh.Row) (E H : ℕ → Mesh.Row),
+                P.Partition K h j l g →
+                  P.Earlier C E →
+                    P.flip.Earlier U H →
+                      Finset.card C ≤ m →
+                        Finset.card U ≤ m →
+                          Disjoint K (Finset.biUnion C E) →
+                            Disjoint (Segment.reflect n K) (Finset.biUnion U H) →
+                              let e := Segment.countError n h j l g b D t d;
+                              Finset.card K + 2 * max (Finset.biUnion C E).card (Finset.biUnion U H).card ≤
+                                  6 * P.savings.card + e ∧
+                                Finset.card K ≤ 5 * P.savings.card + Segment.nu P.chords + e
+def CycleLengths.Segment.suitable : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → Prop :=
+fun c T N n h j l g => N ≤ n + 1 ∧ T ≤ h ∧ (j + l) * h ≤ c * (n + 1) ∧ T * ((g + 1) * h) ≤ n + 1
+CycleLengths.Segment.lemma3_2.{u} (m c d : ℕ) (dp : 0 < d) :
+  ∃ T N,
+    0 < T ∧
+      ∀ (n h j l g : ℕ),
+        Segment.suitable c T N n h j l g →
+          ∀ {V : Type u} {G : SimpleGraph V} (P : Segment G n) (K C U : Mesh.Row) (E H : ℕ → Mesh.Row),
+            P.Partition K h j l g →
+              P.Earlier C E →
+                P.flip.Earlier U H →
+                  Finset.card C ≤ m →
+                    Finset.card U ≤ m →
+                      Disjoint K (Finset.biUnion C E) →
+                        Disjoint (Segment.reflect n K) (Finset.biUnion U H) →
+                          Finset.card K + 2 * max (Finset.biUnion C E).card (Finset.biUnion U H).card ≤
+                              6 * P.savings.card + (n + 1) / d ∧
+                            Finset.card K ≤ 5 * P.savings.card + Segment.nu P.chords + (n + 1) / d
+def CycleLengths.Shorten.Smooth : Mesh.Row → ℕ → ℕ → Prop :=
+fun R d δ => Finset.Nonempty R ∧ ∀ j ≤ δ, d * Shorten.widthLoss R (2 * j) ≤ Finset.card R
+def CycleLengths.Shorten.Steps : Mesh.Row → ℕ → ℕ → Prop :=
+fun S q δ => ∀ t < q, ∃ s ∈ S, s ≤ t ∧ t < s + δ
+CycleLengths.Shorten.longer {S R W : Mesh.Row} {q δ d u B : ℕ} (w : Shorten.Steps S q δ) (a : Shorten.Smooth R d δ)
+  (small : ∀ x ∈ R, x ≤ B) (qu : q ≤ u) (hit : ∀ s ∈ S, ∀ x ∈ R, s + x < u → s + x ∈ W) :
+  (d - 1) * (q - B) ≤ 2 * d * Finset.card W
+CycleLengths.Shorten.longer_paths.{u_1} {S R : Mesh.Row} {q δ d n u B k : ℕ} {V : Type u_1} {G : SimpleGraph V}
+  {P : Segment G n} (w : Shorten.Steps S q δ) (a : Shorten.Smooth R d δ) (dp : 0 < d) (small : ∀ x ∈ R, x ≤ B)
+  (qu : q ≤ u) (un : u ≤ n) (uq : u ≤ q + k) (hit : ∀ s ∈ S, ∀ x ∈ R, s + x ∈ P.savings) :
+  u ≤ 2 * (P.savings ∩ Finset.range u).card + B + n / d + k
+inductive CycleLengths.Shorten.Word : (ℕ → ℕ → Prop) → ℕ → ℕ → ℕ → Prop
+number of parameters: 1
+constructors:
+CycleLengths.Shorten.Word.nil : ∀ {U : ℕ → ℕ → Prop} (x : ℕ), Shorten.Word U x x 0
+CycleLengths.Shorten.Word.unit : ∀ {U : ℕ → ℕ → Prop} {x y : ℕ}, U x y → Shorten.Word U x y 1
+CycleLengths.Shorten.Word.rev : ∀ {U : ℕ → ℕ → Prop} {x y k : ℕ}, Shorten.Word U x y k → Shorten.Word U y x k
+CycleLengths.Shorten.Word.plus : ∀ {U : ℕ → ℕ → Prop} {x y s t k l : ℕ},
+  Shorten.Word U x y k → Shorten.Word U s t l → Shorten.Word U (x + s) (y + t) (k + l)
+CycleLengths.Shorten.Word.eq : ∀ {U : ℕ → ℕ → Prop} {x y s t k : ℕ},
+  Shorten.Word U x y k → x + t = y + s → Shorten.Word U s t k
+CycleLengths.Shorten.Word.increase : ∀ {U : ℕ → ℕ → Prop} {x y k l : ℕ},
+  Shorten.Word U x y k → k ≤ l → Shorten.Word U x y l
+CycleLengths.Shorten.short_word {U : ℕ → ℕ → Prop} {H k j : ℕ} {D : Mesh.Row} (one : Shorten.Two U 1)
+  (gen : ∀ x ∈ D, Shorten.Two U x) (short : ∀ x ∈ D, x ≤ H) (dense : 2 * H + 1 < k * Finset.card D) (lo : j ≤ H) :
+  Shorten.Word U (2 * j) 0 (6 * k)
+CycleLengths.Shorten.smooth_of_small {U : ℕ → ℕ → Prop} {a H k : ℕ} {D R : Mesh.Row} (ne : Finset.Nonempty R)
+  (one : Shorten.Two U 1) (gen : ∀ x ∈ D, Shorten.Two U x) (short : ∀ x ∈ D, x ≤ H)
+  (dense : 2 * H + 1 < k * Finset.card D)
+  (small : ∀ (s t : ℕ), U s t → 6 * k * a * Shorten.dist R s t ≤ Finset.card R) : Shorten.Smooth R a H
+CycleLengths.Shorten.smooth_growth.{u_1} {α : Type u_1} {a : α} {n k c d δ : ℕ} {R : α → Mesh.Row} {P : ℕ → α → Prop}
+  (init : P 0 a) (ne : Finset.Nonempty (R a)) (size : n ≤ c * Finset.card (R a))
+  (cap : ∀ i ≤ 6 * k * d * c, ∀ (b : α), P i b → Finset.card (R b) ≤ n)
+  (ready : ∀ i < 6 * k * d * c, ∀ (b : α), P i b → Shorten.Supplies R P δ k i b) (kp : 0 < k) (dp : 0 < d) :
+  ∃ i ≤ 6 * k * d * c, ∃ b, P i b ∧ Finset.card (R a) ≤ Finset.card (R b) ∧ Shorten.Smooth (R b) d δ
+CycleLengths.Shorten.two_intersection {U : ℕ → ℕ → Prop} {i j k l r s t u : ℕ} {A B C D : ℤ} (a : i ≤ j) (b : k ≤ l)
+  (ik : ↑r + ↑(Shorten.apart i k) = A + C) (il : ↑s + ↑(Shorten.apart i l) = A + D)
+  (jk : ↑t + ↑(Shorten.apart j k) = B + C) (jl : ↑u + ↑(Shorten.apart j l) = B + D) (p : U r s) (q : U u t) :
+  Shorten.Two U (min j l - max i k)
+CycleLengths.Shorten.two_second {U : ℕ → ℕ → Prop} {i j r s t u p q a b : ℕ} (ij : i ≤ j) (ap : a ≤ p) (aq : a ≤ q)
+  (pb : p ≤ b) (qb : q ≤ b) (l : ↑r - ↑s = ↑j - ↑i + ↑(Shorten.apart a q) - ↑(Shorten.apart a p))
+  (m : ↑t - ↑u = ↑j - ↑i + ↑(Shorten.apart b q) - ↑(Shorten.apart b p)) (v : U r s) (w : U t u) : Shorten.Two U (j - i)
+CycleLengths.Shorten.five {I : Mesh.Row} {f : ℕ → ℕ} (n : 5 ≤ Finset.card I) (inj : Set.InjOn f ↑I) :
+  ∃ i ∈ I, ∃ j ∈ I, ∃ k ∈ I, i < j ∧ j < k ∧ (f i < f j ∧ f j < f k ∨ f k < f j ∧ f j < f i)
+CycleLengths.Links.Tracks.three_turn.{u_1} {V : Type u_1} {G : SimpleGraph V} {a b i j k x y z : ℕ}
+  {C : Links.Tracks G a b} (p : C.Valid i x) (q : C.Valid j y) (r : C.Valid k z) (ij : i < j) (jk : j < k) (zy : z < y)
+  (yx : y < x) : i + (x - y) + (k - j) + z + 3 ∈ C.P.joined C.Q
+CycleLengths.Links.Tracks.unit_difference.{u_1} {V : Type u_1} {G : SimpleGraph V} {a b : ℕ} {C : Links.Tracks G a b}
+  {S : Links.Row} {f : ℕ → ℕ} {U : ℕ → ℕ → Prop} (fit : C.Fits S f) (size : 5 ≤ Finset.card S) (inj : Set.InjOn f ↑S)
+  (use : C.Differences U) (rev : C.reverseFirst.Differences U) : Shorten.Two U 1
+structure CycleLengths.Shorten.Reroute.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} (P : Segment G n) (L : List ℕ) :
+  Prop
+number of parameters: 5
+fields:
+  CycleLengths.Shorten.Reroute.strip : Shorten.Strip P 0 n L
+  CycleLengths.Shorten.Reroute.simple : L.Nodup
+  CycleLengths.Shorten.Reroute.fit : ∀ i ∈ L, i ≤ n
+constructor:
+  CycleLengths.Shorten.Reroute.mk.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} {P : Segment G n} {L : List ℕ}
+    (strip : Shorten.Strip P 0 n L) (simple : L.Nodup) (fit : ∀ i ∈ L, i ≤ n) : Shorten.Reroute P L
+CycleLengths.Shorten.Reroute.transfer.{u_1} {V : Type u_1} {G : SimpleGraph V} {n x : ℕ} {P : Segment G n} {L : List ℕ}
+  (w : Shorten.Reroute P L) (h : x ∈ w.path.savings) : (Shorten.dropped n L).card + x ∈ P.savings
+CycleLengths.Shorten.Reroute.combine.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} {P : Segment G n} {L : List ℕ}
+  (w : Shorten.Reroute P L) :
+  (P.savings ∩ Finset.range (Shorten.dropped n L).card).card + w.path.savings.card ≤ P.savings.card
+CycleLengths.Shorten.switch_two.{u_1} {V : Type u_1} {G : SimpleGraph V} {n a b c d : ℕ} {P : Segment G n} (ab : a < b)
+  (bc : b < c) (cd : c < d) (dn : d ≤ n) (x : G.Adj (P.v a) (P.v c)) (y : G.Adj (P.v b) (P.v d)) :
+  Shorten.Reroute P (Shorten.state2 n a b c d)
+structure CycleLengths.Shorten.Four.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} (P : Segment G n) (p q : Bool)
+  (a x y d e f g h : ℕ) : Prop
+number of parameters: 14
+fields:
+  CycleLengths.Shorten.Four.order : Shorten.OrderedEight n a (min x y) (max x y) d e f g h
+  CycleLengths.Shorten.Four.outside : Shorten.Fixed P p q a d e f g h
+  CycleLengths.Shorten.Four.left : G.Adj (P.v (Shorten.middleY p q e f)) (P.v x)
+  CycleLengths.Shorten.Four.right : G.Adj (P.v (Shorten.middleZ p q g h)) (P.v y)
+constructor:
+  CycleLengths.Shorten.Four.mk.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} {P : Segment G n} {p q : Bool}
+    {a x y d e f g h : ℕ} (order : Shorten.OrderedEight n a (min x y) (max x y) d e f g h)
+    (outside : Shorten.Fixed P p q a d e f g h) (left : G.Adj (P.v (Shorten.middleY p q e f)) (P.v x))
+    (right : G.Adj (P.v (Shorten.middleZ p q g h)) (P.v y)) : Shorten.Four P p q a x y d e f g h
+CycleLengths.Shorten.Four.move.{u_1} {V : Type u_1} {G : SimpleGraph V} {n a d e f g h x y : ℕ} {P : Segment G n}
+  {p q : Bool} (v : Shorten.Four P p q a x y d e f g h) :
+  Shorten.Reroute P (Shorten.state4 p q n a d e f g h (Shorten.betweenEnds x y))
+CycleLengths.Shorten.Four.formula.{u_1} {V : Type u_1} {G : SimpleGraph V} {n a d e f g h x y : ℕ} {P : Segment G n}
+  {p q : Bool} (v : Shorten.Four P p q a x y d e f g h) :
+  ↑(Shorten.saving4 a x y d e f g h) + ↑(Shorten.apart x y) = ↑d - ↑a - 4 + (↑f - ↑e) + (↑h - ↑g)
+CycleLengths.Shorten.alternating_groups.{u_1} {V : Type u_1} {G : SimpleGraph V} {n a b c d e f g h : ℕ}
+  {P : Segment G n} (o : Shorten.OrderedEight n a b c d e f g h) (ac : G.Adj (P.v a) (P.v f))
+  (be : G.Adj (P.v b) (P.v e)) (ch : G.Adj (P.v c) (P.v h)) (dg : G.Adj (P.v d) (P.v g)) :
+  Shorten.Reroute P
+    (Shorten.block 0 a ++ Shorten.block f g ++ Shorten.block d e ++ Shorten.block b c ++ Shorten.block h n)
+def CycleLengths.Shorten.damage : Mesh.Row → (ℕ → ℕ) → Mesh.Row → ℕ → ℕ :=
+fun T f U e => Finset.card U + (Shorten.enters T f U).card + 2 * e
+def CycleLengths.Shorten.kept : Mesh.Row → (ℕ → ℕ) → Mesh.Row → Shorten.LinksSet → Finset ℕ :=
+fun T f U A => {x ∈ T | x ∉ U ∧ f x ∉ U ∧ Shorten.arrow f x ∉ A}
+CycleLengths.Shorten.vertex_cost {T M : Mesh.Row} (d : Disjoint T M) (f : ℕ → ℕ) (U : Mesh.Row) (A : Shorten.LinksSet) :
+  Finset.card T + Finset.card M ≤ (Shorten.kept T f U A).card + (M \ U).card + Shorten.damage T f U (Finset.card A)
+CycleLengths.Shorten.edge_cost (T : Mesh.Row) (f : ℕ → ℕ) (U : Mesh.Row) (A : Shorten.LinksSet) :
+  (Finset.image (Shorten.arrow f) T \ Finset.image (Shorten.arrow f) (Shorten.kept T f U A)).card ≤
+    Shorten.damage T f U (Finset.card A)
+structure CycleLengths.Stars.Orientation {n : ℕ} {E : ℕ → ℕ → Prop} (F : Stars n E) (f : ℕ → ℕ) : Prop
+number of parameters: 4
+fields:
+  CycleLengths.Stars.Orientation.bd : ∀ x < n, f x < n
+  CycleLengths.Stars.Orientation.within : ∀ x < n, F.f (f x) = F.f x
+  CycleLengths.Stars.Orientation.chord : ∀ x < n, E x (f x)
+  CycleLengths.Stars.Orientation.leaf : ∀ x < n, F.f x ≠ x → f x = F.f x
+constructor:
+  CycleLengths.Stars.Orientation.mk {n : ℕ} {E : ℕ → ℕ → Prop} {F : Stars n E} {f : ℕ → ℕ} (bd : ∀ x < n, f x < n)
+    (within : ∀ x < n, F.f (f x) = F.f x) (chord : ∀ x < n, E x (f x)) (leaf : ∀ x < n, F.f x ≠ x → f x = F.f x) :
+    F.Orientation f
+CycleLengths.Stars.orient {n : ℕ} {E : ℕ → ℕ → Prop} (F : Stars n E) (sym : Symmetric E) : ∃ f, F.Orientation f
+CycleLengths.Stars.Orientation.heads {n m : ℕ} {E : ℕ → ℕ → Prop} {F : Stars n E} {A : Mesh.Row} {f : ℕ → ℕ}
+  (u : F.Orientation f) (cap : ∀ x ∈ A, F.size x ≤ m) (y : ℕ) : (Shorten.heads (F.zone A) f {y}).card ≤ m
+structure CycleLengths.Shorten.Arrows (n : ℕ) (T : Mesh.Row) (f : ℕ → ℕ) : Prop
+number of parameters: 3
+fields:
+  CycleLengths.Shorten.Arrows.sub : T ⊆ Finset.range n
+  CycleLengths.Shorten.Arrows.fit : ∀ x ∈ T, f x < n
+constructor:
+  CycleLengths.Shorten.Arrows.mk {n : ℕ} {T : Mesh.Row} {f : ℕ → ℕ} (sub : T ⊆ Finset.range n)
+    (fit : ∀ x ∈ T, f x < n) : Shorten.Arrows n T f
+CycleLengths.Shorten.Arrows.line {T : Mesh.Row} {n : ℕ} {f : ℕ → ℕ} (a : Shorten.Arrows n T f) :
+  Shorten.vertices n T f ∪ Shorten.tokens T f = Finset.range (n + Finset.card T)
+CycleLengths.Shorten.exact_width {a b : ℕ} (T : Mesh.Row) (f : ℕ → ℕ) (l : a ≤ b) :
+  Shorten.location T f b = Shorten.location T f a + Shorten.width T f (Finset.Ico a b)
+CycleLengths.Shorten.rounding {m : ℕ} (n : ℕ) (T : Mesh.Row) (f : ℕ → ℕ) (C : Mesh.Row)
+  (cap : ∀ (i : ℕ), (Shorten.heads T f {i}).card ≤ m) :
+  let U := Shorten.splitSet n T f C;
+  (T ∩ U ∪ Shorten.heads T f U).card ≤ Finset.card C * (m + 1)
+CycleLengths.Shorten.no_split {T C : Mesh.Row} {n x a : ℕ} {f : ℕ → ℕ} (ar : Shorten.Arrows n T f) (h : x ∈ T)
+  (ok : f x ∉ Shorten.splitSet n T f C) (p : a ∈ C) : Shorten.location T f (f x) < a ↔ Shorten.onHead T f x < a
+def CycleLengths.Shorten.Cheap : Mesh.Row → (ℕ → ℕ) → ℚ → ℕ → ℕ → Mesh.Row → ℕ → Prop :=
+fun T f ε q m U e => q ≤ Finset.card U ∧ Finset.card U ≤ m ∧ ↑(Shorten.damage T f U e) ≤ (2 + ε) * ↑(Finset.card U)
+CycleLengths.Shorten.necessary {T U : Mesh.Row} {f : ℕ → ℕ} {p q m : ℕ} {ε : ℚ} (ep : 0 ≤ ε) (cap : p ≤ 4)
+  (size : Finset.card U ≤ m) (no : ¬Shorten.Cheap T f ε q m U p) : -((1 + ε) * ↑q + 8) ≤ Shorten.delta T f ε U
+CycleLengths.Shorten.delta_perturb {ε : ℚ} (ep : 0 ≤ ε) (eu : ε ≤ 1) (T : Mesh.Row) (f : ℕ → ℕ) (U W : Mesh.Row) :
+  Shorten.delta T f ε U ≤ Shorten.delta T f ε W + 3 * ↑(Shorten.width T f (W \ U)) + ↑(Shorten.width T f (U \ W))
+CycleLengths.Shorten.delta_union {X Y : Mesh.Row} (d : Disjoint X Y) (T : Mesh.Row) (f : ℕ → ℕ) (ε : ℚ) :
+  Shorten.delta T f ε (X ∪ Y) =
+    Shorten.delta T f ε X + Shorten.delta T f ε Y - ↑(Shorten.between T f X Y).card - ↑(Shorten.between T f Y X).card
+CycleLengths.Shorten.branch {T X Y : Mesh.Row} {f : ℕ → ℕ} {ε c r L : ℚ} (d : Disjoint X Y)
+  (low : -L ≤ Shorten.delta T f ε (X ∪ Y)) (target : Shorten.pi T f ε Y ≤ -c * ↑(Shorten.width T f Y) + r) :
+  ↑(Shorten.between T f X X).card + ↑(Shorten.between T f X Y).card + ↑(Shorten.between T f Y X).card +
+        c * ↑(Shorten.width T f Y) -
+      (r + L) ≤
+    Shorten.pi T f ε X
+def CycleLengths.Mesh.Fine : ℕ → ℕ → ℕ → ℕ → Finset Mesh.Row → Mesh.Row → Prop :=
+fun n q e u S E =>
+  ∀ X ∈ S,
+    ∀ J ⊆ Finset.range n,
+      Mesh.Interval J →
+        n ≤ u * Finset.card J →
+          ∀ (y : ℕ),
+            J ⊆ Mesh.block n (Mesh.label n q) y →
+              ¬J ⊆ E → ↑e * |Mesh.mean X J - Mesh.mean X (Mesh.block n (Mesh.label n q) y)| ≤ 1
+CycleLengths.Mesh.refine_line.{u_2} (ι : Type u_2) (e d m B : ℕ) (U : ℕ → ℕ) (up : ∀ (q : ℕ), 0 < U q) :
+  ∃ Q,
+    (∀ q ∈ Q, B < q ∧ ∃ j, q = 2 ^ j) ∧
+      ∀ (n : ℕ),
+        0 < n →
+          ∀ (S : Finset Mesh.Row),
+            S.card ≤ m →
+              ∀ (T : Finset ι) (f : ι → ℕ),
+                T.card ≤ n →
+                  ∃ q ∈ Q,
+                    ∃ E ⊆ Finset.range n,
+                      d * E.card ≤ n ∧
+                        (Mesh.starts E).card ≤ U q ∧
+                          Mesh.Fine n q e (U q) S E ∧ d * (Mesh.linkBand n q (U q) T f).card ≤ n
+def CycleLengths.Shorten.Contrast : Mesh.Row → (ℕ → ℕ) → ℚ → ℚ → Mesh.Row → ℕ → Prop :=
+fun T f ε α I s =>
+  (2 ≤ (4 + ε) * α → Shorten.pi T f ε I ≤ -Shorten.drift ε * ↑(Shorten.width T f I) + 2 * ↑s) ∧
+    ((4 + ε) * α ≤ 2 →
+      Shorten.drift ε * ↑(Shorten.width T f I) ≤ ↑(Shorten.heads T f I).card - ↑(Finset.card I) + 2 * ↑s)
+CycleLengths.Shorten.block_contrast {n N q e u a b y s : ℕ} {S : Finset Mesh.Row} {T E : Mesh.Row} {f : ℕ → ℕ} {ε : ℚ}
+  (ep : 0 < ε) (small : ε ≤ 1) (l : a ≤ b) (r : b ≤ n) (fine : Mesh.Fine N q e u S E) (v : Shorten.vertices n T f ∈ S)
+  (acc : 3 ≤ ↑e * Shorten.drift ε) (cut : N ≤ u * s) (sub : Shorten.stretch T f a b ⊆ Mesh.block N (Mesh.label N q) y)
+  (good : ¬Shorten.stretch T f a b ⊆ E) :
+  Shorten.Contrast T f ε (Mesh.mean (Shorten.vertices n T f) (Mesh.block N (Mesh.label N q) y)) (Finset.Ico a b) s
+def CycleLengths.Shorten.Centre.{u_1} : {ι : Type u_1} → Finset ι → (ι → ℕ) → (ι → ℕ) → (ι → ℕ) → ι → Prop :=
+fun {ι} S X Y Z i =>
+  ∃ o,
+    ∃ a ∈ S,
+      ∃ b ∈ S,
+        ∃ c ∈ S,
+          ∃ d ∈ S,
+            Shorten.nextCell X Y Z o a b ∧
+              Shorten.nextCell X Y Z o b i ∧ Shorten.nextCell X Y Z o i c ∧ Shorten.nextCell X Y Z o c d
+CycleLengths.Shorten.bad_choices.{u_1} {ι : Type u_1} (S : Finset ι) (X Y Z : ι → ℕ) :
+  ∃ E, Finset.card E ≤ 3 * 4 ^ 4 ∧ ∀ i ∈ S, X i ∉ E → Y i ∉ E → Z i ∉ E → Shorten.Centre S X Y Z i
+def CycleLengths.Shorten.trail.{u_1} : {ι : Type u_1} → Finset ι → (ι → ℕ) → (ι → ℕ) → ℕ → ℕ → ι → Prop :=
+fun {ι} S X Y s k i =>
+  ∃ p,
+    p k = i ∧
+      (∀ a ≤ k, p a ∈ S) ∧ ∀ (a c : ℕ), a < c → c ≤ k → X (p a) + s ≤ X (p c) ∧ Shorten.zig s a (Y (p a)) (Y (p c))
+CycleLengths.Shorten.stable_order.{u_1} {ι : Type u_1} {S : Finset ι} {X Y : ι → ℕ} {s b : ℕ} {i j : ι} (hi : i ∈ S)
+  (hj : j ∈ S) (low : b ≤ s) (f : Shorten.zRank S X Y b i = Shorten.zRank S X Y s i)
+  (g : Shorten.zRank S X Y b j = Shorten.zRank S X Y s j) (cap : ¬Shorten.trail S X Y s 9 i)
+  (x : Shorten.close s b (X i) (X j)) (y : Shorten.close s b (Y i) (Y j)) :
+  Shorten.zRank S X Y s i = Shorten.zRank S X Y s j ∧
+    (X i + b ≤ X j → ¬Shorten.zig b (Shorten.zRank S X Y s i) (Y i) (Y j))
+CycleLengths.Shorten.rank_selection.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} {s : ℕ → ℕ} {d k : ℕ} [DecidableEq ι]
+  [DecidableEq κ] (S : Finset ι) (C : ι → κ) (X Y : ι → ℕ) (steps : 0 < k) (len : 8 * d ≤ k)
+  (shrink : ∀ a < k, s (a + 1) ≤ s a) (cap : ∀ i ∈ S, ¬Shorten.trail (Shorten.cluster S C i) X Y (s k) 9 i) :
+  ∃ a < k,
+    ∃ A ⊆ S,
+      d * (S \ A).card ≤ S.card ∧
+        ∃ r,
+          ∀ i ∈ A,
+            ∀ j ∈ A,
+              C i = C j →
+                Shorten.close (s a) (s (a + 1)) (X i) (X j) →
+                  Shorten.close (s a) (s (a + 1)) (Y i) (Y j) →
+                    r i = r j ∧ (X i + s (a + 1) ≤ X j → ¬Shorten.zig (s (a + 1)) (r i) (Y i) (Y j))
+def CycleLengths.Shorten.Middle.{u_1} : {ι : Type u_1} → (ι × ι → Prop) → (ι → ℕ) → (ι → ℕ) → ι × ι → Prop :=
+fun {ι} P X Y u =>
+  P u ∧
+    ∃ o a b c d,
+      P a ∧
+        P b ∧
+          P c ∧
+            P d ∧
+              Shorten.groupStep X Y o a b ∧
+                Shorten.groupStep X Y o b u ∧ Shorten.groupStep X Y o u c ∧ Shorten.groupStep X Y o c d
+CycleLengths.Shorten.ten.{u_1} {ι : Type u_1} {S : Finset ι} {X Y U V : ι → ℕ} {s : ℕ} {i : ι}
+  (h : Shorten.trail S X Y s 9 i) (x : Shorten.resolves S X U s) (y : Shorten.resolves S Y V s) :
+  ∃ j ∈ S, Shorten.Ready S U V j
+CycleLengths.Shorten.mixed_cells.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} {K : Finset κ} [DecidableEq κ] (S : Finset ι)
+  (A B : ι → κ) (U V : ι → ℕ) (fit : ∀ i ∈ S, A i ∈ K ∧ B i ∈ K) :
+  ∃ E,
+    Finset.card E ≤ K.card ^ 3 * (3 * 4 ^ 4) ∧
+      ∀ i ∈ S,
+        ∀ j ∈ S,
+          A i = A j →
+            U i = U j →
+              U i ∉ E →
+                V i ∉ E → V j ∉ E → Shorten.Middle (fun x => x ∈ Shorten.pairsAt S A B U (A i, B i, B j)) U V (i, j)
+CycleLengths.Shorten.unique_target.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} {K : Finset κ} [DecidableEq κ]
+  (S : Finset ι) (A B : ι → κ) (U V : ι → ℕ) (fit : ∀ i ∈ S, A i ∈ K ∧ B i ∈ K)
+  (refineX : ∀ i ∈ S, ∀ j ∈ S, U i = U j → A i = A j)
+  (no :
+    ∀ i ∈ S,
+      ∀ j ∈ S,
+        A i = A j → B i ≠ B j → ¬Shorten.Middle (fun x => x ∈ Shorten.pairsAt S A B U (A i, B i, B j)) U V (i, j)) :
+  ∃ E, Finset.card E ≤ K.card ^ 3 * (3 * 4 ^ 4) ∧ ∀ i ∈ S, ∀ j ∈ S, U i = U j → U i ∉ E → V i ∉ E → V j ∉ E → B i = B j
+CycleLengths.Shorten.select_order.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} {s : ℕ → ℕ} {d k : ℕ} [DecidableEq ι]
+  [DecidableEq κ] (S : Finset ι) (C : ι → κ) (X Y U V : ι → ℕ) (steps : 0 < k) (len : 8 * d ≤ k)
+  (shrink : ∀ a < k, s (a + 1) ≤ s a) (x : Shorten.resolves S X U (s k)) (y : Shorten.resolves S Y V (s k))
+  (no : ∀ i ∈ S, ¬Shorten.Ready (Shorten.cluster S C i) U V i) :
+  ∃ a < k,
+    ∃ T ⊆ S,
+      d * (S \ T).card ≤ S.card ∧
+        ∃ r,
+          ∀ i ∈ T,
+            ∀ j ∈ T,
+              C i = C j →
+                Shorten.close (s a) (s (a + 1)) (X i) (X j) →
+                  Shorten.close (s a) (s (a + 1)) (Y i) (Y j) →
+                    r i = r j ∧ (X i + s (a + 1) ≤ X j → ¬Shorten.zig (s (a + 1)) (r i) (Y i) (Y j))
+structure CycleLengths.Shorten.Matching.{u_1} {ι : Type u_1} (S : Finset ι) (X Y : ι → ℕ) (n : ℕ) : Prop
+number of parameters: 5
+fields:
+  CycleLengths.Shorten.Matching.fit : ∀ i ∈ S, X i < n ∧ Y i < n
+  CycleLengths.Shorten.Matching.inj : Set.InjOn X ↑S
+  CycleLengths.Shorten.Matching.other : Set.InjOn Y ↑S
+  CycleLengths.Shorten.Matching.avoid : ∀ i ∈ S, ∀ j ∈ S, X i ≠ Y j
+constructor:
+  CycleLengths.Shorten.Matching.mk.{u_1} {ι : Type u_1} {S : Finset ι} {X Y : ι → ℕ} {n : ℕ}
+    (fit : ∀ i ∈ S, X i < n ∧ Y i < n) (inj : Set.InjOn X ↑S) (other : Set.InjOn Y ↑S)
+    (avoid : ∀ i ∈ S, ∀ j ∈ S, X i ≠ Y j) : Shorten.Matching S X Y n
+CycleLengths.Shorten.Arrows.matching {n : ℕ} {T : Mesh.Row} {f : ℕ → ℕ} (a : Shorten.Arrows n T f) :
+  Shorten.Matching T (Shorten.location T f) (Shorten.onHead T f) (2 * n)
+CycleLengths.Shorten.Matching.trim.{u_1} {ι : Type u_1} {S : Finset ι} {X Y : ι → ℕ} {n : ℕ}
+  (m : Shorten.Matching S X Y n) (C : Mesh.Row) (r : ℕ) :
+  (Shorten.touch S X Y (Shorten.strips C r)).card ≤ Finset.card C * (2 * r + 1)
+CycleLengths.Shorten.far_link.{u_1} {ι : Type u_1} {S : Finset ι} {X Y : ι → ℕ} {n t : ℕ} (m : Shorten.Matching S X Y n)
+  (h : 4 * t + 2 < S.card) (u v : ℕ) : ∃ i ∈ S, (X i + t < u ∨ u + t < X i) ∧ (Y i + t < v ∨ v + t < Y i)
+def CycleLengths.Shorten.Across.{u_1} : {ι : Type u_1} → Finset ι → (ι → ℕ) → (ι → ℕ) → Bool → ℕ → Prop :=
+fun {ι} S X Y o b => ∀ i ∈ S, ∀ j ∈ S, X i + b < X j → if o = true then Y i ≤ Y j + b else Y j ≤ Y i + b
+def CycleLengths.Shorten.Separated.{u_1, u_2} : {ι : Type u_1} →
+  {κ : Type u_2} → Finset ι → (ι → κ) → (ι → ℕ) → (ι → ℕ) → (κ → Bool) → Mesh.Row → ℕ → Prop :=
+fun {ι} {κ} S C X Y O D r =>
+  ∀ i ∈ S,
+    ∀ j ∈ S,
+      C i = C j →
+        Shorten.leftSquare (O (C i)) (Shorten.square C X Y D i) (Shorten.square C X Y D j) →
+          X i + r < X j ∧ Shorten.lead (O (C i)) r (Y i) (Y j)
+CycleLengths.Shorten.Across.cleave.{u_1} {ι : Type u_1} {S : Finset ι} {X Y : ι → ℕ} {b : ℕ} {o : Bool}
+  (h : Shorten.Across S X Y o b) (t r : ℕ) :
+  ∃ v, ∀ i ∈ S, ∀ j ∈ S, X i + b < t → t ≤ X j → Y j ∉ Shorten.disk (b + r) v → Shorten.lead o r (Y i) (Y j)
+CycleLengths.Shorten.total_squares.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} {S : Finset ι} {X Y : ι → ℕ} {r : ℕ}
+  {C : ι → κ} {D : Mesh.Row} {O : κ → Bool} [DecidableEq κ] (x : Shorten.SingleAt S C X D)
+  (y : Shorten.SingleAt S C Y D) (h : Shorten.Split S C X Y O D r) :
+  (Finset.image (Shorten.square C X Y D) S).card ≤ 2 * Finset.card D + (Finset.image C S).card
+CycleLengths.Shorten.trimmed_boxes.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} {S : Finset ι} {X Y : ι → ℕ} {b : ℕ}
+  {C : ι → κ} {D : Mesh.Row} {O : κ → Bool} [DecidableEq κ] [DecidableEq ι] {n : ℕ} (m : Shorten.Matching S X Y n)
+  (x : Shorten.SingleAt S C X D) (y : Shorten.SingleAt S C Y D) (a : Shorten.InBoxes S C X Y O b) (r : ℕ) :
+  ∃ A ⊆ S,
+    (S \ A).card ≤ 3 * Finset.card D * (2 * (b + r) + 1) ∧
+      (Finset.image (Shorten.square C X Y D) A).card ≤ 2 * Finset.card D + (Finset.image C S).card ∧
+        Shorten.margins A X Y D (b + r) ∧ Shorten.Separated A C X Y O D r
+structure CycleLengths.Shorten.ApartBoxes.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} (S : Finset ι) (C : ι → κ)
+  (X Y : ι → ℕ) (r : ℕ) : Prop
+number of parameters: 7
+fields:
+  CycleLengths.Shorten.ApartBoxes.left : Shorten.Isolated S C X X r
+  CycleLengths.Shorten.ApartBoxes.right : Shorten.Isolated S C Y Y r
+  CycleLengths.Shorten.ApartBoxes.lr : Shorten.Isolated S C X Y r
+  CycleLengths.Shorten.ApartBoxes.rl : Shorten.Isolated S C Y X r
+  CycleLengths.Shorten.ApartBoxes.gap : ∀ i ∈ S, ∀ j ∈ S, C i = C j → X i + r < Y j
+constructor:
+  CycleLengths.Shorten.ApartBoxes.mk.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} {S : Finset ι} {C : ι → κ} {X Y : ι → ℕ}
+    {r : ℕ} (left : Shorten.Isolated S C X X r) (right : Shorten.Isolated S C Y Y r) (lr : Shorten.Isolated S C X Y r)
+    (rl : Shorten.Isolated S C Y X r) (gap : ∀ i ∈ S, ∀ j ∈ S, C i = C j → X i + r < Y j) : Shorten.ApartBoxes S C X Y r
+CycleLengths.Shorten.two_meshes.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} {S : Finset ι} {X Y : ι → ℕ} {C : ι → κ}
+  {b n : ℕ} {D : Mesh.Row} {O : κ → Bool} [DecidableEq ι] [DecidableEq κ] (m : Shorten.Matching S X Y n)
+  (d : Shorten.Dedicated S C X Y D) (a : Shorten.InBoxes S C X Y O b) (F : Mesh.Row) (r : ℕ) :
+  let B := Shorten.square C X Y D;
+  ∃ A ⊆ S,
+    (S \ A).card ≤ ((Finset.image C S).card * (3 * Finset.card D) + 3 * Finset.card F) * (2 * (b + r) + 1) ∧
+      (Finset.image B A).card ≤ (Finset.image C S).card * (Finset.card D + 1) ^ 2 ∧
+        (Finset.image (Shorten.square B X Y F) A).card ≤ 2 * Finset.card F + (Finset.image B A).card ∧
+          Shorten.ApartBoxes A B X Y r ∧
+            Shorten.margins A X Y F (b + r) ∧ Shorten.Separated A B X Y (fun z => O z.1) F r
+CycleLengths.Shorten.clear_mixed.{u_1} {ι : Type u_1} {S : Finset ι} {X Y : ι → ℕ} {C D : Mesh.Row} {n u : ℕ}
+  [DecidableEq ι] (m : Shorten.Matching S X Y n) (f : Shorten.Finer n C D) (h : Shorten.Narrow n D u) :
+  ∃ A ⊆ S,
+    (S \ A).card ≤ Shorten.cellCost C u ∧
+      ∀ i ∈ Shorten.directions A,
+        ∀ j ∈ Shorten.directions A, Shorten.startCell X Y D i = Shorten.startCell X Y D j → Shorten.Pivot S X Y C D i j
+structure CycleLengths.Shorten.Sorted.{u_1} {ι : Type u_1} (S : Finset ι) (X Y : ι → ℕ) (B : ι → Shorten.BoxName)
+  (F : Mesh.Row) (g r : ℕ) : Prop
+number of parameters: 8
+fields:
+  CycleLengths.Shorten.Sorted.groups : (Finset.image B S).card ≤ g
+  CycleLengths.Shorten.Sorted.pairs : (Finset.image (Shorten.square B X Y F) S).card ≤
+      2 * Finset.card F + (Finset.image B S).card
+  CycleLengths.Shorten.Sorted.outside : Shorten.ApartBoxes S B X Y r
+  CycleLengths.Shorten.Sorted.inside : ∃ O, Shorten.Separated S B X Y O F r
+constructor:
+  CycleLengths.Shorten.Sorted.mk.{u_1} {ι : Type u_1} {S : Finset ι} {X Y : ι → ℕ} {B : ι → Shorten.BoxName}
+    {F : Mesh.Row} {g r : ℕ} (groups : (Finset.image B S).card ≤ g)
+    (pairs : (Finset.image (Shorten.square B X Y F) S).card ≤ 2 * Finset.card F + (Finset.image B S).card)
+    (outside : Shorten.ApartBoxes S B X Y r) (inside : ∃ O, Shorten.Separated S B X Y O F r) :
+    Shorten.Sorted S X Y B F g r
+CycleLengths.Shorten.Ladder.packing_choice.{u_1} {ι : Type u_1} {S : Finset ι} {X Y : ι → ℕ} {n d : ℕ}
+  {L : Shorten.Ladder} [DecidableEq ι] (h : L.Fits n d) (dp : 0 < d) (m : Shorten.Matching S X Y n)
+  (long : ∀ i ∈ S, Shorten.level L.outer (X i) < Shorten.level L.outer (Y i)) (r : ℕ) :
+  ∃ a < L.k, ∃ A ⊆ S, (S \ A).card ≤ (L.available S X Y).card + S.card / d + L.loss a r ∧ L.Arranged A X Y a r
+CycleLengths.Shorten.Plan.fits {n p d : ℕ} (hp : 0 < p) (hd : 0 < d) (h : Shorten.Plan.endSize p d ≤ n) :
+  (Shorten.Plan.build p d n).Fits n d
+CycleLengths.Shorten.Plan.cost {n d p r j : ℕ} (hp : 0 < p) (hj : j < 8 * d) (h : Shorten.Plan.endSize p d ≤ n)
+  (rad : Shorten.Plan.endSize p d * r ≤ n) : d * (Shorten.Plan.build p d n).loss j r ≤ 2 * n
+CycleLengths.Shorten.Plan.sort.{u_1} {ι : Type u_1} {S : Finset ι} {X Y : ι → ℕ} {n d p r : ℕ} [DecidableEq ι]
+  (hp : 0 < p) (hd : 0 < d) (h : Shorten.Plan.endSize p d ≤ n) (rad : Shorten.Plan.endSize p d * r ≤ n)
+  (m : Shorten.Matching S X Y n)
+  (long : ∀ i ∈ S, Shorten.level (Shorten.ticks n p) (X i) < Shorten.level (Shorten.ticks n p) (Y i)) :
+  ∃ k,
+    d ≤ k ∧
+      k ≤ Shorten.Plan.maxCount p d ∧
+        ∃ A ⊆ S,
+          d * (S \ A).card ≤ d * ((Shorten.Plan.build p d n).available S X Y).card + 3 * n ∧
+            ∃ B,
+              Shorten.Sorted A X Y B (Shorten.ticks n k) (Finset.image B A).card r ∧
+                (d * ((Finset.image B A).card + 1)) ^ 2 ≤ k ∧
+                  ∀ i ∈ A,
+                    ∀ j ∈ A,
+                      B i = B j →
+                        Shorten.level (Shorten.ticks n p) (X i) = Shorten.level (Shorten.ticks n p) (X j) ∧
+                          Shorten.level (Shorten.ticks n p) (Y i) = Shorten.level (Shorten.ticks n p) (Y j)
+structure CycleLengths.Shorten.Screened.{u_1} {ι : Type u_1} (A : Finset ι) (X Y : ι → ℕ) (D C M E : Mesh.Row)
+  (r n d : ℕ) : Prop
+number of parameters: 11
+fields:
+  CycleLengths.Shorten.Screened.long : ∀ i ∈ A, Shorten.level D (X i) < Shorten.level D (Y i)
+  CycleLengths.Shorten.Screened.safe : Shorten.cleanEnds A X Y D M E
+  CycleLengths.Shorten.Screened.clear : Shorten.margins A X Y C r
+  CycleLengths.Shorten.Screened.rich : Shorten.heavy A X Y C n d
+constructor:
+  CycleLengths.Shorten.Screened.mk.{u_1} {ι : Type u_1} {A : Finset ι} {X Y : ι → ℕ} {D C M E : Mesh.Row} {r n d : ℕ}
+    (long : ∀ i ∈ A, Shorten.level D (X i) < Shorten.level D (Y i)) (safe : Shorten.cleanEnds A X Y D M E)
+    (clear : Shorten.margins A X Y C r) (rich : Shorten.heavy A X Y C n d) : Shorten.Screened A X Y D C M E r n d
+CycleLengths.Shorten.outer_choice.{u_1} {ι : Type u_1} {S : Finset ι} {n d p q r : ℕ} {X Y : ι → ℕ} {C M : Mesh.Row}
+  [DecidableEq ι] (m : Shorten.Matching S X Y n) (le : ∀ i ∈ S, X i ≤ Y i) (hp : 0 < p)
+  (marks : 2 * d * Finset.card M ≤ p) (h : p ≤ n) (margin : d * Finset.card C * (2 * r + 1) ≤ n)
+  (band : d * (Mesh.linkBand n p q S fun i => Y i - X i).card ≤ n) (E : Mesh.Row) :
+  ∃ A ⊆ S,
+    ∃ B ⊆ S,
+      Disjoint A B ∧
+        d * (S \ (A ∪ B)).card ≤ d * Finset.card E + 4 * n ∧
+          Shorten.Screened A X Y (Shorten.ticks n p) C M E r n d ∧ ∀ i ∈ B, q * (Y i - X i) < n
+def CycleLengths.Shorten.BoxPacking.{u_1} : {ι : Type u_1} →
+  [inst : DecidableEq ι] → Finset ι → (ι → ℕ) → (ι → ℕ) → Mesh.Row → ℕ → ℕ → ℕ → ℕ → Prop :=
+fun {ι} [DecidableEq ι] S X Y M n d r k =>
+  d ≤ k ∧
+    ∃ A ⊆ S,
+      ∃ B ⊆ S,
+        Disjoint A B ∧
+          d * (S \ (A ∪ B)).card ≤ 9 * n ∧
+            (∀ i ∈ B, Shorten.room k d * (Y i - X i) < n) ∧
+              ∃ G,
+                Shorten.Sorted A X Y G (Shorten.ticks n k) (Finset.image G A).card r ∧
+                  (d * ((Finset.image G A).card + 1)) ^ 2 ≤ k ∧ Shorten.freeSides A G X M ∧ Shorten.freeSides A G Y M
+def CycleLengths.Shorten.Plan.Abundant.{u_1} : {ι : Type u_1} →
+  Finset ι → (ι → ℕ) → (ι → ℕ) → Mesh.Row → Mesh.Row → ℕ → ℕ → ℕ → ℕ → Prop :=
+fun {ι} S X Y M E n d r p =>
+  ∃ A ⊆ S,
+    Shorten.Screened A X Y (Shorten.ticks n p) (Shorten.ticks n (Shorten.Plan.endSize p d)) M E r n d ∧
+      n ≤ d * ((Shorten.Plan.build p d n).available A X Y).card
+CycleLengths.Shorten.Plan.finite_choice.{u_2} (ι : Type u_2) [DecidableEq ι] (d m a : ℕ) (hd : 0 < d) :
+  ∃ Q,
+    ∀ (n r : ℕ),
+      0 < n →
+        ∀ (S : Finset ι) (X Y : ι → ℕ),
+          Shorten.Matching S X Y n →
+            (∀ i ∈ S, X i ≤ Y i) →
+              ∀ (M E : Mesh.Row),
+                Finset.card M ≤ m →
+                  d * Finset.card E ≤ n →
+                    (d * Finset.sup Q fun p => Shorten.Plan.endSize p d) * (2 * r + 1) ≤ n →
+                      ∃ p ∈ Q,
+                        a < p ∧
+                          ((∃ k ≤ Shorten.Plan.maxCount p d, Shorten.BoxPacking S X Y M n d r k) ∨
+                            Shorten.Plan.Abundant S X Y M E n d r p)
+CycleLengths.Shorten.many_starts.{u_1} {ι : Type u_1} {S : Finset ι} {n d p : ℕ} {X Y : ι → ℕ} [DecidableEq ι]
+  (hp : 0 < p) (size : Shorten.deep p d ≤ n) (m : Shorten.Matching S X Y n) (large : n ≤ d * S.card) (z : ι → Bool) :
+  let D := Shorten.ticks n (Shorten.deep p d);
+  ∃ T ⊆ S,
+    2 * Shorten.unitWidth n (Shorten.deep p d) + 1 < 24 * d * T.card ∧
+      ∀ i ∈ T,
+        ∀ j ∈ T,
+          Shorten.level D (Shorten.chosen X Y z i) = Shorten.level D (Shorten.chosen X Y z j) ∧
+            Shorten.Pivot S X Y (Shorten.ticks n p) D (i, z i) (j, z j)
+def CycleLengths.Shorten.Frame.{u_1} : {ι : Type u_1} →
+  Finset ι → (ι → ℕ) → (ι → ℕ) → ℕ → Mesh.Row → Mesh.Row → ι × Bool → ι × Bool → Prop :=
+fun {ι} S X Y n W F i j =>
+  ∃ g a b c,
+    Shorten.Zones n W F g ∧
+      a ≠ b ∧
+        a ≠ c ∧
+          b ≠ c ∧ Shorten.Middle (Shorten.pairIn S X Y g a b c) (Shorten.startCell X Y F) (Shorten.endCell X Y F) (i, j)
+def CycleLengths.Shorten.Partners : Mesh.Row →
+  Mesh.Row → Mesh.Row → ℕ → Mesh.Row → Mesh.Row → (ℕ → ℕ) → (ℕ → ℕ) → (ℕ → Bool) → ℕ → ℕ → Prop :=
+fun W F D n A B X Y z i j =>
+  Shorten.Featured A X Y n W F i ∧
+      Shorten.targets X Y (Shorten.level F) i = Shorten.targets X Y (Shorten.level F) j ∧ z i = z j ∨
+    Shorten.Frame B X Y n F D (i, z i) (j, z j)
+structure CycleLengths.Shorten.StartSet (W F D : Mesh.Row) (n r d H : ℕ) (A B T : Mesh.Row) (X Y : ℕ → ℕ)
+  (z : ℕ → Bool) : Prop
+number of parameters: 13
+fields:
+  CycleLengths.Shorten.StartSet.sub : B ⊆ A
+  CycleLengths.Shorten.StartSet.use : T ⊆ B
+  CycleLengths.Shorten.StartSet.clear : Shorten.margins B X Y D r
+  CycleLengths.Shorten.StartSet.large : 2 * H + 1 < 48 * d * Finset.card T
+  CycleLengths.Shorten.StartSet.has : ∀ i ∈ T, Shorten.Featured A X Y n W F i
+  CycleLengths.Shorten.StartSet.partners : ∀ i ∈ T, ∀ j ∈ T, Shorten.Partners W F D n A B X Y z i j
+  CycleLengths.Shorten.StartSet.spread : ∀ i ∈ T, ∀ j ∈ T, Shorten.chosen X Y z j < Shorten.chosen X Y z i + H
+constructor:
+  CycleLengths.Shorten.StartSet.mk {W F D : Mesh.Row} {n r d H : ℕ} {A B T : Mesh.Row} {X Y : ℕ → ℕ} {z : ℕ → Bool}
+    (sub : B ⊆ A) (use : T ⊆ B) (clear : Shorten.margins B X Y D r) (large : 2 * H + 1 < 48 * d * Finset.card T)
+    (has : ∀ i ∈ T, Shorten.Featured A X Y n W F i)
+    (partners : ∀ i ∈ T, ∀ j ∈ T, Shorten.Partners W F D n A B X Y z i j)
+    (spread : ∀ i ∈ T, ∀ j ∈ T, Shorten.chosen X Y z j < Shorten.chosen X Y z i + H) :
+    Shorten.StartSet W F D n r d H A B T X Y z
+structure CycleLengths.Shorten.StartData (Z : Mesh.Row) (f : ℕ → ℕ) (M E : Mesh.Row) (p d r n : ℕ) (A B T : Mesh.Row) :
+  Prop
+number of parameters: 11
+fields:
+  CycleLengths.Shorten.StartData.sub : A ⊆ Z
+  CycleLengths.Shorten.StartData.ready : Shorten.Screened A (Shorten.lowEnd Z f) (Shorten.highEnd Z f)
+      (Shorten.ticks n p) (Shorten.ticks n (Shorten.Plan.endSize p d)) M E r n d
+  CycleLengths.Shorten.StartData.starts : Shorten.StartSet (Shorten.ticks n p)
+      (Shorten.ticks n (Shorten.Plan.endSize p d)) (Shorten.ticks n (Shorten.scaleEnd p d)) n r d
+      (Shorten.unitWidth n (Shorten.scaleEnd p d)) A B T (Shorten.lowEnd Z f) (Shorten.highEnd Z f)
+      (Shorten.tailSide Z f)
+constructor:
+  CycleLengths.Shorten.StartData.mk {Z : Mesh.Row} {f : ℕ → ℕ} {M E : Mesh.Row} {p d r n : ℕ} {A B T : Mesh.Row}
+    (sub : A ⊆ Z)
+    (ready :
+      Shorten.Screened A (Shorten.lowEnd Z f) (Shorten.highEnd Z f) (Shorten.ticks n p)
+        (Shorten.ticks n (Shorten.Plan.endSize p d)) M E r n d)
+    (starts :
+      Shorten.StartSet (Shorten.ticks n p) (Shorten.ticks n (Shorten.Plan.endSize p d))
+        (Shorten.ticks n (Shorten.scaleEnd p d)) n r d (Shorten.unitWidth n (Shorten.scaleEnd p d)) A B T
+        (Shorten.lowEnd Z f) (Shorten.highEnd Z f) (Shorten.tailSide Z f)) :
+    Shorten.StartData Z f M E p d r n A B T
+CycleLengths.Shorten.find_triples (d m a : ℕ) (hd : 0 < d) :
+  ∃ K,
+    0 < K ∧
+      ∀ (n r : ℕ),
+        0 < n →
+          K * (2 * r + 1) ≤ 2 * n →
+            ∀ (Z : Mesh.Row) (f : ℕ → ℕ),
+              Shorten.Arrows n Z f →
+                ∀ (M E : Mesh.Row),
+                  Finset.card M ≤ m →
+                    d * Finset.card E ≤ 2 * n →
+                      (∃ k ≤ K, Shorten.BoxPacking Z (Shorten.lowEnd Z f) (Shorten.highEnd Z f) M (2 * n) d r k) ∨
+                        ∃ p ≤ K,
+                          a < p ∧ Shorten.scaleEnd p d ≤ K ∧ ∃ A B T, Shorten.StartData Z f M E p d r (2 * n) A B T
+CycleLengths.Shorten.StartData.large_square {A B T Z : Mesh.Row} {f : ℕ → ℕ} {p n r d : ℕ} {M E : Mesh.Row}
+  (w : Shorten.StartData Z f M E p d r n A B T) (i : ℕ) (hi : i ∈ T) :
+  let D := Shorten.ticks n (Shorten.Plan.endSize p d);
+  n ≤
+    (Shorten.Plan.endSize p d + 1) ^ 2 * d *
+      (Shorten.cluster A (Shorten.targets (Shorten.lowEnd Z f) (Shorten.highEnd Z f) (Shorten.level D)) i).card
+CycleLengths.Shorten.StartSet.distances {A B T Z : Mesh.Row} {f : ℕ → ℕ} {n r d H : ℕ} {W D F : Mesh.Row}
+  (s : Shorten.StartSet W F D n r d H A B T (Shorten.lowEnd Z f) (Shorten.highEnd Z f) (Shorten.tailSide Z f)) :
+  ∃ i ∈ T, ∃ E, 2 * H + 1 < 48 * d * Finset.card E ∧ (∀ x ∈ E, x ≤ H) ∧ ∀ x ∈ E, ∃ j ∈ T, i ≤ j ∧ x = j - i
+CycleLengths.Shorten.StartSet.word {A B T Z : Mesh.Row} {f : ℕ → ℕ} {n r d H : ℕ} {W D F : Mesh.Row} {j : ℕ}
+  {U : ℕ → ℕ → Prop}
+  (s : Shorten.StartSet W F D n r d H A B T (Shorten.lowEnd Z f) (Shorten.highEnd Z f) (Shorten.tailSide Z f))
+  (one : Shorten.Two U 1)
+  (p :
+    ∀ i ∈ T,
+      ∀ j ∈ T,
+        i < j →
+          Shorten.Partners W F D n A B (Shorten.lowEnd Z f) (Shorten.highEnd Z f) (Shorten.tailSide Z f) i j →
+            Shorten.Two U (j - i))
+  (h : j ≤ H) : Shorten.Word U (2 * j) 0 (288 * d)
+inductive CycleLengths.Shorten.Vary : Mesh.Row → List ℕ → List ℕ → Prop
+number of parameters: 1
+constructors:
+CycleLengths.Shorten.Vary.same : ∀ {U : Mesh.Row} (L : List ℕ), Shorten.Vary U L L
+CycleLengths.Shorten.Vary.within : ∀ {U : Mesh.Row} {L M : List ℕ},
+  L ≠ [] → M ≠ [] → Shorten.inside U L → Shorten.inside U M → Shorten.Vary U L M
+CycleLengths.Shorten.Vary.join : ∀ {U : Mesh.Row} {L M R S : List ℕ},
+  Shorten.Vary U L M → Shorten.Vary U R S → Shorten.Vary U (L ++ R) (M ++ S)
+CycleLengths.Shorten.Vary.extract {U : Mesh.Row} {L M A B : List ℕ} (v : Shorten.Vary U (A ++ L ++ B) M) (ne : L ≠ [])
+  (h : Shorten.outside U L) : ∃ C D, M = C ++ L ++ D ∧ Shorten.Vary U A C ∧ Shorten.Vary U B D
+CycleLengths.Shorten.twist_connect.{u_1} {n : ℕ} {V : Type u_1} {G : SimpleGraph V} {P : Segment G n} {a d e f g h : ℕ}
+  {A B C D M : List ℕ} {p q : Bool} {r : Shorten.Phase} (w : Shorten.Exterior P (Shorten.ports r a d e f g h) A B C D)
+  (z : Shorten.Fixed P p q a d e f g h) (m : Shorten.Pass P (Shorten.middleY p q e f) (Shorten.middleZ p q g h) M) :
+  Shorten.Strip P 0 n (Shorten.twist r p q A B C D M)
+CycleLengths.Shorten.twist_perm (r : Shorten.Phase) (p q : Bool) (A B C D M : List ℕ) :
+  (Shorten.twist r p q A B C D M).Perm (A ++ B ++ C ++ D ++ M)
+CycleLengths.Shorten.Vary.parts {A B C D L I J K : List ℕ} {l : Shorten.Ports} {U : Mesh.Row}
+  (p : Shorten.Vary U (Shorten.parts A I B J C K D) L) (w : Shorten.Faces l A B C D) (u : Shorten.Exposed U l I J K) :
+  ∃ A' B' C' D',
+    L = Shorten.parts A' I B' J C' K D' ∧
+      Shorten.Faces l A' B' C' D' ∧
+        Shorten.Vary U A A' ∧ Shorten.Vary U B B' ∧ Shorten.Vary U C C' ∧ Shorten.Vary U D D'
+CycleLengths.Shorten.install.{u_1} {V : Type u_1} {G : SimpleGraph V} {n a d e f g h : ℕ} {P : Segment G n} {p q : Bool}
+  {r : Shorten.Phase} {A B C D M I J K : List ℕ} (w : Shorten.Reroute P (Shorten.parts A I B J C K D))
+  (v : Shorten.Faces (Shorten.ports r a d e f g h) A B C D) (z : Shorten.Fixed P p q a d e f g h)
+  (m : Shorten.UsePass P p q e f g h (I ++ J ++ K) M) : Shorten.Reroute P (Shorten.twist r p q A B C D M)
+def CycleLengths.Shorten.Choices.{u_1} : {V : Type u_1} →
+  {G : SimpleGraph V} → {n : ℕ} → Segment G n → Mesh.Row → List ℕ → Mesh.Row → Prop :=
+fun {V} {G} {n} P U L R => ∀ x ∈ R, ∃ M, Shorten.Reroute P M ∧ Shorten.Vary U L M ∧ (Shorten.dropped n M).card = x
+CycleLengths.Shorten.Choices.extend.{u_1} {V : Type u_1} {G : SimpleGraph V} {n a d e f g h : ℕ} {P : Segment G n}
+  {p q : Bool} {r : Shorten.Phase} {A B C D M I J K : List ℕ} {U R S W : Mesh.Row}
+  (c : Shorten.Choices P U (Shorten.parts A I B J C K D) R) (v : Shorten.Faces (Shorten.ports r a d e f g h) A B C D)
+  (openGaps : Shorten.Exposed U (Shorten.ports r a d e f g h) I J K) (keep : U ⊆ W)
+  (cover : Shorten.inside W (I ++ J ++ K)) (z : Shorten.Fixed P p q a d e f g h)
+  (base : Shorten.UsePass P p q e f g h (I ++ J ++ K) M)
+  (paths : ∀ y ∈ S, Shorten.Obtainable P p q e f g h (I ++ J ++ K) y) :
+  Shorten.Choices P W (Shorten.twist r p q A B C D M) (R + S)
+structure CycleLengths.Shorten.Ribbon.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} (P : Segment G n) (x y z : ℕ) :
+  Type
+number of parameters: 7
+fields:
+  CycleLengths.Shorten.Ribbon.X : Segment (Shorten.indexGraph P) x
+  CycleLengths.Shorten.Ribbon.Y : Segment (Shorten.indexGraph P) y
+  CycleLengths.Shorten.Ribbon.Z : Segment (Shorten.indexGraph P) z
+  CycleLengths.Shorten.Ribbon.xy : Shorten.Separate self.X self.Y
+  CycleLengths.Shorten.Ribbon.xz : Shorten.Separate self.X self.Z
+  CycleLengths.Shorten.Ribbon.yz : Shorten.Separate self.Y self.Z
+constructor:
+  CycleLengths.Shorten.Ribbon.mk.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} {P : Segment G n} {x y z : ℕ}
+    (X : Segment (Shorten.indexGraph P) x) (Y : Segment (Shorten.indexGraph P) y) (Z : Segment (Shorten.indexGraph P) z)
+    (xy : Shorten.Separate X Y) (xz : Shorten.Separate X Z) (yz : Shorten.Separate Y Z) : Shorten.Ribbon P x y z
+def CycleLengths.Shorten.Ribbon.Contains.{u_1} : {V : Type u_1} →
+  {G : SimpleGraph V} → {n x y z : ℕ} → {P : Segment G n} → Shorten.Ribbon P x y z → List ℕ → Prop :=
+fun {V} {G} {n x y z} {P} R L => ∀ (w : ℕ), R.openAt w → w ≠ R.Y.v 0 → w ≠ R.Z.v 0 → w ∈ L
+def CycleLengths.Shorten.Ribbon.Path.{u_1} : {V : Type u_1} →
+  {G : SimpleGraph V} → {n x y z : ℕ} → {P : Segment G n} → Shorten.Ribbon P x y z → ℕ → Prop :=
+fun {V} {G} {n x y z} {P} R l => Shorten.Strand P (R.Y.v 0) (R.Z.v 0) l R.openAt
+def CycleLengths.Shorten.Ribbon.Table.{u_1} : {V : Type u_1} →
+  {G : SimpleGraph V} → {n x y z : ℕ} → {P : Segment G n} → Shorten.Ribbon P x y z → ℕ → Mesh.Row → Prop :=
+fun {V} {G} {n x y z} {P} R N S => ∀ (l : ℕ), 3 ≤ l → R.Path l → ∃ s ∈ S, s + l = N
+CycleLengths.Shorten.Ribbon.table.{u_1} {V : Type u_1} {G : SimpleGraph V} {n e f g h x y z : ℕ} {P : Segment G n}
+  {L : List ℕ} {p q : Bool} {R : Shorten.Ribbon P x y z} (u : R.Contains L) (a : R.Anchors p q e f g h) :
+  R.Table (L.length + 2) (Shorten.costsAt P p q e f g h L)
+CycleLengths.Shorten.Ribbon.direct.{u_1} {V : Type u_1} {G : SimpleGraph V} {n a b c d x y z : ℕ} {P : Segment G n}
+  {R : Shorten.Ribbon P x y z} (u : R.link a b) (v : R.swap.link c d) : R.Path (b + d + Shorten.apart a c + 3)
+CycleLengths.Shorten.Ribbon.Offers.intersection.{u_1} {V : Type u_1} {G : SimpleGraph V} {n a b c d i j k l x y z N : ℕ}
+  {P : Segment G n} {U : ℕ → ℕ → Prop} {R : Shorten.Ribbon P x y z} (o : R.Offers N U) (p : R.link i a) (q : R.link j b)
+  (s : R.swap.link k c) (t : R.swap.link l d) (ij : i ≤ j) (kl : k ≤ l) : Shorten.Two U (min j l - max i k)
+CycleLengths.Shorten.Ribbon.Offers.same_side.{u_1} {V : Type u_1} {G : SimpleGraph V} {n a b c d i j k l x y z N : ℕ}
+  {P : Segment G n} {U : ℕ → ℕ → Prop} {R : Shorten.Ribbon P x y z} (o : R.Offers N U) (p : R.link i a) (q : R.link j b)
+  (s : R.swap.link k c) (t : R.swap.link l d) (ki : k ≤ i) (ij : i ≤ j) (jl : j ≤ l) : Shorten.Two U (j - i)
+CycleLengths.Shorten.Ribbon.Offers.cross_side.{u_1} {V : Type u_1} {G : SimpleGraph V} {n a b c d i j k l x y z N : ℕ}
+  {P : Segment G n} {U : ℕ → ℕ → Prop} {R : Shorten.Ribbon P x y z} (o : R.Offers N U) (p : R.link i a) (q : R.link l b)
+  (s : R.swap.link k c) (t : R.swap.link j d) (ki : k ≤ i) (ij : i ≤ j) (jl : j ≤ l) : Shorten.Two U (j - i)
+CycleLengths.Shorten.Ribbon.Offers.target_side.{u_1} {V : Type u_1} {G : SimpleGraph V} {n a b c d i j k l x y z N : ℕ}
+  {P : Segment G n} {U : ℕ → ℕ → Prop} {R : Shorten.Ribbon P x y z} (o : R.Offers N U) (p : R.link a i) (q : R.link b j)
+  (s : R.swap.link k c) (t : R.swap.link l d) (ij : i ≤ j) (ka : k ≤ a) (kb : k ≤ b) (al : a ≤ l) (bl : b ≤ l) :
+  Shorten.Two U (j - i)
+CycleLengths.Shorten.Ribbon.Box.left_path.{u_1} {V : Type u_1} {G : SimpleGraph V} {n a b c d k x y z : ℕ}
+  {P : Segment G n} {R : Shorten.Ribbon P x y z} (u : R.Box a b) (v : R.swap.link c d) (l : c < a)
+  (m : k ∈ u.tracks.P.joined u.tracks.Q) : R.Path (k + 1 + (a - c) + (d + 1))
+CycleLengths.Shorten.Ribbon.Box.right_path.{u_1} {V : Type u_1} {G : SimpleGraph V} {n a b c d k x y z : ℕ}
+  {P : Segment G n} {R : Shorten.Ribbon P x y z} (u : R.Box a b) (v : R.swap.link c d) (l : b < c)
+  (m : k ∈ u.tracks.reverseFirst.P.joined u.tracks.reverseFirst.Q) : R.Path (k + 1 + (c - b) + (d + 1))
+CycleLengths.Shorten.independent {S Z : Mesh.Row} {f : ℕ → ℕ} {d k : ℕ}
+  (cap : ∀ (i : ℕ), (Shorten.heads Z f {i}).card ≤ d) (s : S ⊆ Z) (big : k * (2 * (d + 1)) ≤ Finset.card S) :
+  ∃ A ⊆ S, k ≤ Finset.card A ∧ Shorten.Independent A f
+CycleLengths.Shorten.Ribbon.Box.count.{u_1} {T : Links.Row} {n a b x y : ℕ} {f : ℕ → ℕ} {V : Type u_1}
+  {G : SimpleGraph V} {z c e N : ℕ} {P : Segment G n} {R : Shorten.Ribbon P x y z} {S : Links.Row} (u : R.Box a b)
+  (t : R.InBox a b T f) (v : R.swap.link c e) (l : c < a) (w : R.Table N S) :
+  Finset.card T ≤ 2 * Links.cost * Finset.card S
+CycleLengths.Shorten.Ribbon.Box.unit.{u_1} {T Z : Links.Row} {n a b x y d : ℕ} {f : ℕ → ℕ} {U : ℕ → ℕ → Prop}
+  {V : Type u_1} {G : SimpleGraph V} {z c e g h N : ℕ} {P : Segment G n} {R : Shorten.Ribbon P x y z} (u : R.Box a b)
+  (t : R.InBox a b T f) (v : R.swap.link c e) (l : c < a) (w : R.swap.link g h) (r : b < g) (m : R.Offers N U)
+  (s : T ⊆ Z) (cap : ∀ (i : ℕ), (Shorten.heads Z f {i}).card ≤ d) (big : 10 * (d + 1) ≤ Finset.card T) : Shorten.Two U 1
+CycleLengths.Shorten.site_level {T D : Mesh.Row} {f : ℕ → ℕ} {r : ℕ} {i : Shorten.Tip} (m : i.1 ∈ T)
+  (cap : ∀ (x : ℕ), (Shorten.heads T f {x}).card ≤ r) (ok : Shorten.symb T f i ∉ Shorten.strips D r) :
+  Shorten.level D (Shorten.location T f (Shorten.site T f i)) = Shorten.level D (Shorten.symb T f i)
+structure CycleLengths.Shorten.Prepared (n r : ℕ) (T : Mesh.Row) (f : ℕ → ℕ) (M U S W D : Mesh.Row) : Prop
+number of parameters: 9
+fields:
+  CycleLengths.Shorten.Prepared.arrows : Shorten.Arrows n T f
+  CycleLengths.Shorten.Prepared.cap : ∀ (x : ℕ), (Shorten.heads T f {x}).card ≤ r
+  CycleLengths.Shorten.Prepared.sub : S ⊆ T
+  CycleLengths.Shorten.Prepared.safe : Shorten.cleanEnds S (Shorten.lowEnd T f) (Shorten.highEnd T f) W
+      (Finset.image (Shorten.location T f) M) (Shorten.excluded T f U)
+  CycleLengths.Shorten.Prepared.clear : Shorten.margins S (Shorten.lowEnd T f) (Shorten.highEnd T f) D r
+constructor:
+  CycleLengths.Shorten.Prepared.mk {n r : ℕ} {T : Mesh.Row} {f : ℕ → ℕ} {M U S W D : Mesh.Row}
+    (arrows : Shorten.Arrows n T f) (cap : ∀ (x : ℕ), (Shorten.heads T f {x}).card ≤ r) (sub : S ⊆ T)
+    (safe :
+      Shorten.cleanEnds S (Shorten.lowEnd T f) (Shorten.highEnd T f) W (Finset.image (Shorten.location T f) M)
+        (Shorten.excluded T f U))
+    (clear : Shorten.margins S (Shorten.lowEnd T f) (Shorten.highEnd T f) D r) : Shorten.Prepared n r T f M U S W D
+structure CycleLengths.Shorten.Window (n w : ℕ) (T : Mesh.Row) (f : ℕ → ℕ) (M U B : Mesh.Row) : Prop
+number of parameters: 7
+fields:
+  CycleLengths.Shorten.Window.fit : B ⊆ Finset.range n
+  CycleLengths.Shorten.Window.solid : Shorten.Solid B
+  CycleLengths.Shorten.Window.free : Disjoint B M
+  CycleLengths.Shorten.Window.fresh : Disjoint B U
+  CycleLengths.Shorten.Window.size : Shorten.width T f B ≤ w
+constructor:
+  CycleLengths.Shorten.Window.mk {n w : ℕ} {T : Mesh.Row} {f : ℕ → ℕ} {M U B : Mesh.Row} (fit : B ⊆ Finset.range n)
+    (solid : Shorten.Solid B) (free : Disjoint B M) (fresh : Disjoint B U) (size : Shorten.width T f B ≤ w) :
+    Shorten.Window n w T f M U B
+CycleLengths.Shorten.Prepared.window {T S M U W D : Mesh.Row} {f g : ℕ → ℕ} {n r w a : ℕ} {i : Shorten.Tip}
+  (h : Shorten.Prepared n r T f M U S W D) (z : Shorten.Zones (2 * n) W D g) (cut : Shorten.Narrow (2 * n) W w)
+  (guard : Shorten.Guard M U) (m : i.1 ∈ S) (e : g (Shorten.symb T f i) = a) :
+  Shorten.Window n (w + r) T f M U (Shorten.region n T f g a)
+def CycleLengths.Shorten.Pattern.{u_1} : {ι : Type u_1} →
+  (ι → Prop) → (ι → Prop) → (ι → Prop) → (ι → Prop) → (ι → ℕ) → (ι → ℕ) → Prop :=
+fun {ι} P Q A B X Y =>
+  (∃ i, A i) ∧
+    (∃ i, B i) ∧
+      (∀ (i : ι), A i → P i) ∧
+        (∀ (i : ι), B i → Q i) ∧
+          ∃ o a b c d,
+            Shorten.fitsPair P Q a ∧
+              Shorten.fitsPair P Q b ∧
+                Shorten.fitsPair P Q c ∧
+                  Shorten.fitsPair P Q d ∧
+                    Shorten.groupStep X Y o a b ∧
+                      Shorten.groupStep X Y o c d ∧
+                        ∀ (i : ι),
+                          A i → ∀ (j : ι), B j → Shorten.groupStep X Y o b (i, j) ∧ Shorten.groupStep X Y o (i, j) c
+CycleLengths.Shorten.Pattern.reorder.{u_1} {ι : Type u_1} {P Q A B : ι → Prop} {X Y U V : ι → ℕ} {e p q : Bool}
+  (w : Shorten.Pattern P Q A B X Y) (x : Shorten.Sign (fun i => P i ∨ Q i) X U e) (y : Shorten.Sign P Y V p)
+  (z : Shorten.Sign Q Y V q) : Shorten.Pattern P Q A B U V
+CycleLengths.Shorten.Prepared.rooms {n r w : ℕ} {T S M U W D : Mesh.Row} {f : ℕ → ℕ} {i j : Shorten.Tip}
+  (h : Shorten.Prepared n r T f M U S W D) (cut : Shorten.Narrow (2 * n) W w) (guard : Shorten.Guard M U)
+  (l : Shorten.Frame S (Shorten.lowEnd T f) (Shorten.highEnd T f) (2 * n) W D i j) :
+  ∃ X Y Z,
+    Shorten.Rooms n (w + r) T f M U X Y Z ∧
+      Shorten.Pattern (Shorten.wire T f X Y) (Shorten.wire T f X Z) (Shorten.bundle T f S D i)
+        (Shorten.bundle T f S D j) (Shorten.site T f) (Shorten.dest T f)
+structure CycleLengths.Shorten.Intact (n : ℕ) (U : Mesh.Row) (L : List ℕ) : Prop
+number of parameters: 3
+fields:
+  CycleLengths.Shorten.Intact.mem : ∀ x < n, x ∉ U → x ∈ L
+  CycleLengths.Shorten.Intact.step : ∀ (x : ℕ),
+      x + 1 < n → x ∉ U → x + 1 ∉ U → Shorten.apart (Shorten.pos L x) (Shorten.pos L (x + 1)) = 1
+constructor:
+  CycleLengths.Shorten.Intact.mk {n : ℕ} {U : Mesh.Row} {L : List ℕ} (mem : ∀ x < n, x ∉ U → x ∈ L)
+    (step : ∀ (x : ℕ), x + 1 < n → x ∉ U → x + 1 ∉ U → Shorten.apart (Shorten.pos L x) (Shorten.pos L (x + 1)) = 1) :
+    Shorten.Intact n U L
+CycleLengths.Shorten.Intact.run {n : ℕ} {L : List ℕ} {B U : Mesh.Row} (w : Shorten.Intact n U L) (t : Shorten.Solid B)
+  (s : B ⊆ Finset.range n) (u : Disjoint B U) : Shorten.Run L B
+CycleLengths.Shorten.Run.between {a b i : ℕ} {L : List ℕ} {B : Mesh.Row} (h : Shorten.Run L B) (m : a ∈ B) (k : b ∈ B)
+  (l : Shorten.pos L a ≤ i) (u : i ≤ Shorten.pos L b) : Shorten.entry L i ∈ B ∧ Shorten.pos L (Shorten.entry L i) = i
+CycleLengths.Shorten.Rooms.stage {n w : ℕ} {L : List ℕ} {X Y Z M U T : Mesh.Row} {f : ℕ → ℕ} {A B : Shorten.Tip → Prop}
+  (h : Shorten.Rooms n w T f M U X Y Z) (l : Shorten.Intact n U L)
+  (t : Shorten.Pattern (Shorten.wire T f X Y) (Shorten.wire T f X Z) A B (Shorten.site T f) (Shorten.dest T f)) :
+  Shorten.Staged T f L X Y Z A B ∨ Shorten.Staged T f L X Z Y B A
+structure CycleLengths.Shorten.Selected.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} (P : Segment G n)
+  (T : Mesh.Row) (f : ℕ → ℕ) (L : List ℕ) (X Y Z : Mesh.Row) (A B : Shorten.Tip → Prop) (p q : Bool) (a d e k g h : ℕ) :
+  Prop
+number of parameters: 20
+fields:
+  CycleLengths.Shorten.Selected.x : Shorten.inOrder L X a d
+  CycleLengths.Shorten.Selected.y : Shorten.inOrder L Y e k
+  CycleLengths.Shorten.Selected.z : Shorten.inOrder L Z g h
+  CycleLengths.Shorten.Selected.fixed : Shorten.Fixed P p q a d e k g h
+  CycleLengths.Shorten.Selected.one : Shorten.Flanks T f L X Y a d e k A B
+  CycleLengths.Shorten.Selected.two : Shorten.Flanks T f L X Z a d g h B A
+constructor:
+  CycleLengths.Shorten.Selected.mk.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} {P : Segment G n} {T : Mesh.Row}
+    {f : ℕ → ℕ} {L : List ℕ} {X Y Z : Mesh.Row} {A B : Shorten.Tip → Prop} {p q : Bool} {a d e k g h : ℕ}
+    (x : Shorten.inOrder L X a d) (y : Shorten.inOrder L Y e k) (z : Shorten.inOrder L Z g h)
+    (fixed : Shorten.Fixed P p q a d e k g h) (one : Shorten.Flanks T f L X Y a d e k A B)
+    (two : Shorten.Flanks T f L X Z a d g h B A) : Shorten.Selected P T f L X Y Z A B p q a d e k g h
+CycleLengths.Shorten.Pattern.select.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} {P : Segment G n}
+  {T X Y Z : Mesh.Row} {f : ℕ → ℕ} {L : List ℕ} {A B : Shorten.Tip → Prop} (w : Shorten.Wired P T f)
+  (pat :
+    Shorten.Pattern (Shorten.wire T f X Y) (Shorten.wire T f X Z) A B (Shorten.pos L ∘ Shorten.site T f)
+      (Shorten.pos L ∘ Shorten.dest T f)) :
+  ∃ p q a d e k g h, Shorten.Selected P T f L X Y Z A B p q a d e k g h
+CycleLengths.Shorten.InLine.decompose {L : List ℕ} {l : Shorten.Ports} (v : Shorten.InLine L l) :
+  ∃ A B C D,
+    L = Shorten.parts A (Shorten.gapAt L l.a l.d) B (Shorten.gapAt L l.e l.f) C (Shorten.gapAt L l.g l.h) D ∧
+      Shorten.Faces l A B C D
+CycleLengths.Shorten.Arm.isometry.{u_1} {V : Type u_1} {G : SimpleGraph V} {n a b i j x : ℕ} {P : Segment G n}
+  {L : List ℕ} {X : Mesh.Row} {r : Bool} {C : Segment (Shorten.indexGraph P) x} (m : Shorten.Arm L X a b r C)
+  (hi : i ≤ x) (hj : j ≤ x) : Shorten.apart (C.v i) (C.v j) = Shorten.apart i j
+CycleLengths.Shorten.Selected.align.{u_1} {V : Type u_1} {G : SimpleGraph V} {n a d e k g h : ℕ} {P : Segment G n}
+  {L : List ℕ} {T M U X Y Z : Mesh.Row} {p q : Bool} {f : ℕ → ℕ} {A B : Shorten.Tip → Prop} {w : ℕ}
+  (s : Shorten.Selected P T f L X Y Z A B p q a d e k g h) (l : Shorten.Reroute P L) (t : Shorten.Intact (n + 1) U L)
+  (v : Shorten.Rooms (n + 1) w T f M U X Y Z) : ∃ x y z R, Shorten.Aligned R L X Y Z p q a d e k g h
+structure CycleLengths.Shorten.Display.{u_1} {V : Type u_1} {G : SimpleGraph V} {n x y z : ℕ} {P : Segment G n}
+  (R : Shorten.Ribbon P x y z) (T : Mesh.Row) (f : ℕ → ℕ) (A B : Shorten.Tip → Prop) (u : Shorten.Tip → ℕ) : Prop
+number of parameters: 13
+fields:
+  CycleLengths.Shorten.Display.iso : Shorten.Isometric R
+  CycleLengths.Shorten.Display.left : Shorten.Outlets R T f A B u
+  CycleLengths.Shorten.Display.right : Shorten.Outlets R.swap T f B A u
+constructor:
+  CycleLengths.Shorten.Display.mk.{u_1} {V : Type u_1} {G : SimpleGraph V} {n x y z : ℕ} {P : Segment G n}
+    {R : Shorten.Ribbon P x y z} {T : Mesh.Row} {f : ℕ → ℕ} {A B : Shorten.Tip → Prop} {u : Shorten.Tip → ℕ}
+    (iso : Shorten.Isometric R) (left : Shorten.Outlets R T f A B u) (right : Shorten.Outlets R.swap T f B A u) :
+    Shorten.Display R T f A B u
+CycleLengths.Shorten.Display.count.{u_1} {V : Type u_1} {G : SimpleGraph V} {n x y z N : ℕ} {P : Segment G n}
+  {T S F : Mesh.Row} {f : ℕ → ℕ} {A B : Shorten.Tip → Prop} {u : Shorten.Tip → ℕ} {R : Shorten.Ribbon P x y z}
+  (t : Shorten.Display R T f A B u) (ne : ∃ i, A i) (m : ∀ i ∈ F, ∃ e, A (i, e)) (v : R.Table N S) :
+  Finset.card F ≤ 2 * Links.cost * Finset.card S
+CycleLengths.Shorten.Display.unit.{u_1} {V : Type u_1} {G : SimpleGraph V} {n x y z N r : ℕ} {P : Segment G n}
+  {T F : Mesh.Row} {f : ℕ → ℕ} {A B : Shorten.Tip → Prop} {u : Shorten.Tip → ℕ} {R : Shorten.Ribbon P x y z}
+  {U : ℕ → ℕ → Prop} (t : Shorten.Display R T f A B u) (ne : ∃ i, A i) (m : ∀ i ∈ F, ∃ e, A (i, e)) (v : R.Offers N U)
+  (s : F ⊆ T) (cap : ∀ (i : ℕ), (Shorten.heads T f {i}).card ≤ r) (big : 10 * (r + 1) ≤ Finset.card F) : Shorten.Two U 1
+CycleLengths.Shorten.Display.same.{u_1} {V : Type u_1} {G : SimpleGraph V} {n x y z N : ℕ} {P : Segment G n}
+  {T : Mesh.Row} {f : ℕ → ℕ} {A B : Shorten.Tip → Prop} {u : Shorten.Tip → ℕ} {R : Shorten.Ribbon P x y z}
+  {i j : Shorten.Tip} {U : ℕ → ℕ → Prop} (t : Shorten.Display R T f A B u) (v : R.Offers N U) (hi : A i) (hj : A j) :
+  Shorten.Two U (Shorten.apart (Shorten.site T f i) (Shorten.site T f j)) ∧
+    Shorten.Two U (Shorten.apart (Shorten.dest T f i) (Shorten.dest T f j))
+CycleLengths.Shorten.Display.cross.{u_1} {V : Type u_1} {G : SimpleGraph V} {n x y z N : ℕ} {P : Segment G n}
+  {T : Mesh.Row} {f : ℕ → ℕ} {A B : Shorten.Tip → Prop} {u : Shorten.Tip → ℕ} {R : Shorten.Ribbon P x y z}
+  {i j : Shorten.Tip} {U : ℕ → ℕ → Prop} (t : Shorten.Display R T f A B u) (v : R.Offers N U) (hi : A i) (hj : B j) :
+  Shorten.Two U (Shorten.apart (Shorten.site T f i) (Shorten.site T f j))
+def CycleLengths.Shorten.chordGraph : Shorten.LinksSet → SimpleGraph ℕ :=
+fun E => { Adj := fun i j => i ≠ j ∧ (Shorten.apart i j = 1 ∨ Shorten.edge i j ∈ E), symm := ⋯, loopless := ⋯ }
+CycleLengths.Shorten.Reroute.real.{u_1} {V : Type u_1} {G : SimpleGraph V} {n : ℕ} {P : Segment G n} {L : List ℕ}
+  {T : Mesh.Row} {f : ℕ → ℕ} (v : Shorten.Reroute (Shorten.basePath n (Shorten.arrowsE T f)) L)
+  (w : Shorten.Wired P T f) : Shorten.Reroute P L
+CycleLengths.Shorten.default_four {n x y z a d e k g h : ℕ} {T : Mesh.Row} {f : ℕ → ℕ} {E F : Shorten.LinksSet}
+  {p q : Bool} {L : List ℕ} {A B : Shorten.Tip → Prop} {u : Shorten.Tip → ℕ}
+  {R : Shorten.Ribbon (Shorten.basePath n E) x y z} (w : Shorten.Display R T f A B u) (v : R.Contains L)
+  (t : R.Anchors p q e k g h) (fixed : Shorten.Fixed (Shorten.basePath n E) p q a d e k g h) (old : F ⊆ E) :
+  ∃ J ⊆ E,
+    F ⊆ J ∧
+      Finset.card J ≤ Finset.card F + 4 ∧
+        Shorten.Fixed (Shorten.basePath n J) p q a d e k g h ∧
+          ∃ M, Shorten.UsePass (Shorten.basePath n J) p q e k g h L M
+CycleLengths.Shorten.Intact.retain {n : ℕ} {M A B C D I J K : List ℕ} {r : Shorten.Phase} {p q : Bool} {U W : Mesh.Row}
+  {l : Shorten.Ports} (o : Shorten.Intact n U (Shorten.parts A I B J C K D)) (s : U ⊆ W) (v : Shorten.Faces l A B C D)
+  (w : Shorten.Concealed W l I J K) (m : (Shorten.parts A I B J C K D).Nodup)
+  (u : (Shorten.twist r p q A B C D M).Nodup) : Shorten.Intact n W (Shorten.twist r p q A B C D M)
+CycleLengths.Shorten.Rooms.guard {n w : ℕ} {T M U X Y Z : Mesh.Row} {f : ℕ → ℕ} (h : Shorten.Rooms n w T f M U X Y Z)
+  (s : Shorten.Guard M U) : ∃ N, M ⊆ N ∧ Finset.card N ≤ Finset.card M + 6 ∧ Shorten.Guard N (U ∪ X ∪ Y ∪ Z)
+structure CycleLengths.Shorten.Sound (n : ℕ) (T : Mesh.Row) (f : ℕ → ℕ) (M : Mesh.Row) (s : Shorten.Stock) : Prop
+number of parameters: 5
+fields:
+  CycleLengths.Shorten.Sound.arrows : s.allowed ⊆ Shorten.arrowsE T f
+  CycleLengths.Shorten.Sound.path : Shorten.Reroute (Shorten.basePath n s.allowed) s.row
+  CycleLengths.Shorten.Sound.fixed : M ⊆ s.marks
+  CycleLengths.Shorten.Sound.spare : Disjoint M s.used
+  CycleLengths.Shorten.Sound.guard : Shorten.Guard s.marks s.used
+  CycleLengths.Shorten.Sound.intact : Shorten.Intact (n + 1) s.used s.row
+  CycleLengths.Shorten.Sound.choices : Shorten.Choices (Shorten.basePath n (Shorten.arrowsE T f)) s.used s.row s.sums
+  CycleLengths.Shorten.Sound.current : (Shorten.dropped n s.row).card ∈ s.sums
+constructor:
+  CycleLengths.Shorten.Sound.mk {n : ℕ} {T : Mesh.Row} {f : ℕ → ℕ} {M : Mesh.Row} {s : Shorten.Stock}
+    (arrows : s.allowed ⊆ Shorten.arrowsE T f) (path : Shorten.Reroute (Shorten.basePath n s.allowed) s.row)
+    (fixed : M ⊆ s.marks) (spare : Disjoint M s.used) (guard : Shorten.Guard s.marks s.used)
+    (intact : Shorten.Intact (n + 1) s.used s.row)
+    (choices : Shorten.Choices (Shorten.basePath n (Shorten.arrowsE T f)) s.used s.row s.sums)
+    (current : (Shorten.dropped n s.row).card ∈ s.sums) : Shorten.Sound n T f M s
+def CycleLengths.Shorten.Added : ℕ → Mesh.Row → (ℕ → ℕ) → ℕ → Shorten.Stock → Shorten.Stock → Mesh.Row → Prop :=
+fun n T f w s t H =>
+  ∃ X Y Z r p q a d e k g h A B C D I J K L,
+    Shorten.Rooms (n + 1) w T f s.marks s.used X Y Z ∧
+      Shorten.InPhase s.row X Y Z r ∧
+        Shorten.inOrder s.row X a d ∧
+          Shorten.inOrder s.row Y e k ∧
+            Shorten.inOrder s.row Z g h ∧
+              s.row = Shorten.parts A I B J C K D ∧
+                Shorten.Faces (Shorten.ports r a d e k g h) A B C D ∧
+                  Shorten.Exposed s.used (Shorten.ports r a d e k g h) I J K ∧
+                    Shorten.Concealed t.used (Shorten.ports r a d e k g h) I J K ∧
+                      t.used = s.used ∪ X ∪ Y ∪ Z ∧
+                        s.marks ⊆ t.marks ∧
+                          Finset.card t.marks ≤ Finset.card s.marks + 6 ∧
+                            Shorten.Guard t.marks t.used ∧
+                              t.allowed ⊆ Shorten.arrowsE T f ∧
+                                s.allowed ⊆ t.allowed ∧
+                                  Finset.card t.allowed ≤ Finset.card s.allowed + 4 ∧
+                                    Shorten.Fixed (Shorten.basePath n t.allowed) p q a d e k g h ∧
+                                      Shorten.UsePass (Shorten.basePath n t.allowed) p q e k g h (I ++ J ++ K) L ∧
+                                        H =
+                                            Shorten.costsAt (Shorten.basePath n (Shorten.arrowsE T f)) p q e k g h
+                                              (I ++ J ++ K) ∧
+                                          t.row = Shorten.twist r p q A B C D L ∧ t.sums = s.sums + H
+CycleLengths.Shorten.initial_sound (n : ℕ) (T : Mesh.Row) (f : ℕ → ℕ) (M : Mesh.Row) :
+  Shorten.Sound n T f M (Shorten.initial n M)
+CycleLengths.Shorten.Added.sound {n w : ℕ} {s t : Shorten.Stock} {T M H : Mesh.Row} {f : ℕ → ℕ}
+  (v : Shorten.Added n T f w s t H) (u : Shorten.Sound n T f M s) : Shorten.Sound n T f M t
+CycleLengths.Shorten.Added.numbers {n w : ℕ} {s t : Shorten.Stock} {T H : Mesh.Row} {f : ℕ → ℕ}
+  (v : Shorten.Added n T f w s t H) :
+  Finset.card t.marks ≤ Finset.card s.marks + 6 ∧
+    Finset.card t.allowed ≤ Finset.card s.allowed + 4 ∧
+      Shorten.width T f t.used ≤ Shorten.width T f s.used + 3 * w ∧ t.sums = s.sums + H
+CycleLengths.Shorten.Prepared.add {n w r : ℕ} {s : Shorten.Stock} {T M S W D : Mesh.Row} {f : ℕ → ℕ} {i j : Shorten.Tip}
+  (h : Shorten.Prepared (n + 1) r T f s.marks s.used S W D) (u : Shorten.Sound n T f M s)
+  (a : Shorten.Wired (Shorten.basePath n (Shorten.arrowsE T f)) T f) (cut : Shorten.Narrow (2 * (n + 1)) W w)
+  (l : Shorten.Frame S (Shorten.lowEnd T f) (Shorten.highEnd T f) (2 * (n + 1)) W D i j) :
+  ∃ t H,
+    Shorten.Added n T f (w + r) s t H ∧ Shorten.Exhibit n T f (Shorten.bundle T f S D i) (Shorten.bundle T f S D j) H
+CycleLengths.Shorten.Prepared.use_feature {n i w r : ℕ} {s : Shorten.Stock} {T M S W D : Mesh.Row} {f : ℕ → ℕ}
+  (h : Shorten.Prepared (n + 1) r T f s.marks s.used S W D) (u : Shorten.Sound n T f M s)
+  (a : Shorten.Wired (Shorten.basePath n (Shorten.arrowsE T f)) T f) (cut : Shorten.Narrow (2 * (n + 1)) W w)
+  (l : Shorten.Featured S (Shorten.lowEnd T f) (Shorten.highEnd T f) (2 * (n + 1)) W D i) :
+  ∃ t H e j,
+    Shorten.Added n T f (w + r) s t H ∧
+      Shorten.Exhibit n T f (Shorten.bundle T f S D (i, e)) (Shorten.bundle T f S D j) H
+def CycleLengths.Shorten.Moves : ℕ → Mesh.Row → (ℕ → ℕ) → Shorten.Stock → ℕ → ℕ → ℕ → Prop :=
+fun n T f s w x y => ∃ k ≤ w, ∃ t H, Shorten.Added n T f k s t H ∧ x ∈ H ∧ y ∈ H
+CycleLengths.Shorten.ReadyAt.first {n r p d : ℕ} {s : Shorten.Stock} {T M A B Z : Mesh.Row} {f : ℕ → ℕ} {K : ℕ}
+  (v : Shorten.ReadyAt s Z f p d r (n + 1) A B T) (m : Shorten.Arrows (n + 1) Z f)
+  (cap : ∀ (i : ℕ), (Shorten.heads Z f {i}).card ≤ r) (hp : 0 < p) (up : Shorten.scaleEnd p d ≤ K)
+  (u : Shorten.Sound n Z f M s) (a : Shorten.Wired (Shorten.basePath n (Shorten.arrowsE Z f)) Z f) :
+  ∃ t H,
+    Shorten.Added n Z f (Shorten.unitWidth (2 * (n + 1)) p + r) s t H ∧
+      2 * (n + 1) ≤ Shorten.starter K d * Finset.card H
+CycleLengths.Shorten.ReadyAt.steps {n w r p d : ℕ} {s : Shorten.Stock} {T M A B Z : Mesh.Row} {f : ℕ → ℕ} {K : ℕ}
+  (v : Shorten.ReadyAt s Z f p d r (n + 1) A B T) (m : Shorten.Arrows (n + 1) Z f)
+  (cap : ∀ (i : ℕ), (Shorten.heads Z f {i}).card ≤ r) (hp : 0 < p) (up : Shorten.scaleEnd p d ≤ K)
+  (u : Shorten.Sound n Z f M s) (a : Shorten.Wired (Shorten.basePath n (Shorten.arrowsE Z f)) Z f)
+  (width : Shorten.unitWidth (2 * (n + 1)) p + r ≤ w) (big : Shorten.tax K d * (10 * (r + 1)) ≤ 2 * (n + 1)) :
+  let l := Shorten.unitWidth (2 * (n + 1)) (Shorten.scaleEnd p d);
+  Shorten.Two (Shorten.Moves n Z f s w) 1 ∧
+    ∃ E, (∀ x ∈ E, Shorten.Two (Shorten.Moves n Z f s w) x) ∧ (∀ x ∈ E, x ≤ l) ∧ 2 * l + 1 < 48 * d * E.card
+inductive CycleLengths.Shorten.Built : ℕ → Mesh.Row → (ℕ → ℕ) → Mesh.Row → ℕ → Shorten.Stock → Prop
+number of parameters: 4
+constructors:
+CycleLengths.Shorten.Built.start : ∀ {n : ℕ} {T : Mesh.Row} {f : ℕ → ℕ} {M : Mesh.Row},
+  Shorten.Built n T f M 0 (Shorten.initial n M)
+CycleLengths.Shorten.Built.next : ∀ {n : ℕ} {T : Mesh.Row} {f : ℕ → ℕ} {M : Mesh.Row} {i : ℕ} {s t : Shorten.Stock}
+  {w : ℕ} {H : Mesh.Row}, Shorten.Built n T f M i s → Shorten.Added n T f w s t H → Shorten.Built n T f M (i + 1) t
+CycleLengths.Shorten.Built.sound {n i : ℕ} {s : Shorten.Stock} {T M : Mesh.Row} {f : ℕ → ℕ}
+  (u : Shorten.Built n T f M i s) : Shorten.Sound n T f M s
+CycleLengths.Shorten.Built.size {n i : ℕ} {s : Shorten.Stock} {T M : Mesh.Row} {f : ℕ → ℕ}
+  (u : Shorten.Built n T f M i s) : Finset.card s.marks ≤ Finset.card M + 6 * i ∧ Finset.card s.allowed ≤ 4 * i
+CycleLengths.Shorten.Progress.supplies {n i r p d c : ℕ} {s : Shorten.Stock} {T M A B Z : Mesh.Row} {f : ℕ → ℕ} {K : ℕ}
+  (u : Shorten.Progress n Z f M d c i s) (v : Shorten.ReadyAt s Z f p d r (n + 1) A B T)
+  (m : Shorten.Arrows (n + 1) Z f) (cap : ∀ (i : ℕ), (Shorten.heads Z f {i}).card ≤ r) (hp : 0 < p)
+  (up : Shorten.scaleEnd p d ≤ K) (a : Shorten.Wired (Shorten.basePath n (Shorten.arrowsE Z f)) Z f)
+  (small : Shorten.unitWidth (2 * (n + 1)) p + r ≤ Shorten.allowance (n + 1) (d * (Shorten.rounds d c + 1)))
+  (big : Shorten.tax K d * (10 * (r + 1)) ≤ 2 * (n + 1)) :
+  Shorten.Supplies Shorten.Stock.sums (Shorten.Progress n Z f M d c) (Shorten.unitWidth (2 * (n + 1)) K) (48 * d) i s
+def CycleLengths.Shorten.Packed : ℕ → Mesh.Row → (ℕ → ℕ) → Mesh.Row → ℕ → ℕ → ℕ → Prop :=
+fun N Z f M d r K =>
+  ∃ k ≤ K,
+    Shorten.BoxPacking Z (Shorten.lowEnd Z f) (Shorten.highEnd Z f) (Finset.image (Shorten.location Z f) M) (2 * N) d r
+      k
+def CycleLengths.Shorten.Reservoir : ℕ → Mesh.Row → (ℕ → ℕ) → Mesh.Row → ℕ → ℕ → Prop :=
+fun n Z f M d K =>
+  ∃ i ≤ K,
+    ∃ s,
+      Shorten.Built n Z f M i s ∧
+        d * Shorten.width Z f s.used ≤ n + 1 ∧
+          n + 1 ≤ K * Finset.card s.sums ∧ Shorten.Smooth s.sums d (Shorten.unitWidth (2 * (n + 1)) K)
+CycleLengths.Shorten.Smooth.both {j d K : ℕ} {S : Mesh.Row} (v : Shorten.Smooth S d K) (l : j ≤ K) :
+  d * Shorten.dist S (2 * j) 0 ≤ Finset.card S ∧ d * Shorten.dist S 0 (2 * j) ≤ Finset.card S
+CycleLengths.Shorten.lemma3_11 (d m : ℕ) (dp : 0 < d) :
+  ∃ K,
+    0 < K ∧
+      ∀ (n r : ℕ),
+        K * (r + 1) ≤ n + 1 →
+          ∀ (Z : Mesh.Row) (f : ℕ → ℕ) (M : Finset ℕ),
+            Shorten.Arrows (n + 1) Z f →
+              (∀ i ∈ Z, i ≠ f i) →
+                (∀ (i : ℕ), (Shorten.heads Z f {i}).card ≤ r) →
+                  M.card ≤ m → Shorten.Packed (n + 1) Z f M d r K ∨ Shorten.Reservoir n Z f M d K
+CycleLengths.Shorten.Reservoir.apply.{u_1} {V : Type u_1} {G : SimpleGraph V} {n d K : ℕ} {P : Segment G n}
+  {M Z : Mesh.Row} {f : ℕ → ℕ} (v : Shorten.Reservoir n Z f M d K) (w : Shorten.Wired P Z f) :
+  ∃ s,
+    Shorten.Sound n Z f M s ∧
+      Finset.card s.allowed ≤ 4 * K ∧
+        Finset.card s.marks ≤ Finset.card M + 6 * K ∧
+          d * Shorten.width Z f s.used ≤ n + 1 ∧
+            n + 1 ≤ K * Finset.card s.sums ∧
+              Shorten.Smooth s.sums d (Shorten.unitWidth (2 * (n + 1)) K) ∧
+                Shorten.Reroute P s.row ∧ Shorten.Choices P s.used s.row s.sums
+structure CycleLengths.Arrangement.Laminar.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} {n : ℕ} (F : Finset ι)
+  (D : ι → Segment.Duo n) (tag : ι → κ) : Prop
+number of parameters: 6
+fields:
+  CycleLengths.Arrangement.Laminar.ordered : ∀ i ∈ F,
+      ∀ j ∈ F,
+        i ≠ j →
+          Arrangement.BeforePair (D i) (D j) ∨
+            Arrangement.BeforePair (D j) (D i) ∨ Arrangement.Around (D i) (D j) ∨ Arrangement.Around (D j) (D i)
+  CycleLengths.Arrangement.Laminar.diff : ∀ i ∈ F, ∀ j ∈ F, Arrangement.BeforePair (D i) (D j) → tag i ≠ tag j
+  CycleLengths.Arrangement.Laminar.close : ∀ i ∈ F,
+      ∀ k ∈ F,
+        ∀ j ∈ F,
+          tag i = tag k →
+            tag i ≠ tag j →
+              Arrangement.Around (D i) (D k) → Arrangement.Around (D i) (D j) → Arrangement.Around (D k) (D j)
+constructor:
+  CycleLengths.Arrangement.Laminar.mk.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} {n : ℕ} {F : Finset ι}
+    {D : ι → Segment.Duo n} {tag : ι → κ}
+    (ordered :
+      ∀ i ∈ F,
+        ∀ j ∈ F,
+          i ≠ j →
+            Arrangement.BeforePair (D i) (D j) ∨
+              Arrangement.BeforePair (D j) (D i) ∨ Arrangement.Around (D i) (D j) ∨ Arrangement.Around (D j) (D i))
+    (diff : ∀ i ∈ F, ∀ j ∈ F, Arrangement.BeforePair (D i) (D j) → tag i ≠ tag j)
+    (close :
+      ∀ i ∈ F,
+        ∀ k ∈ F,
+          ∀ j ∈ F,
+            tag i = tag k →
+              tag i ≠ tag j →
+                Arrangement.Around (D i) (D k) → Arrangement.Around (D i) (D j) → Arrangement.Around (D k) (D j)) :
+    Arrangement.Laminar F D tag
+CycleLengths.Arrangement.Panel.parse.{u_1, u_2, u_3} {ι : Type u_1} {κ : Type u_2} {V : Type u_3} [DecidableEq ι]
+  [DecidableEq κ] {G : SimpleGraph V} {n h : ℕ} {P : Segment G n} {K : Mesh.Row} {Y : Segment.Slice n}
+  {I : Finset (Segment.Slice n)} {D : ι → Segment.Duo n} {tag : ι → κ} {F : Finset ι}
+  (t : Arrangement.Panel P K h F D tag Y I) : Arrangement.Parsed P K h F D tag Y I
+CycleLengths.Arrangement.Panel.partition.{u_1, u_2, u_3} {ι : Type u_1} {κ : Type u_2} {V : Type u_3} [DecidableEq ι]
+  [DecidableEq κ] {G : SimpleGraph V} {n h : ℕ} {P : Segment G n} {K : Mesh.Row} {Y : Segment.Slice n}
+  {I : Finset (Segment.Slice n)} {D : ι → Segment.Duo n} {tag : ι → κ} {F : Finset ι}
+  (t : Arrangement.Panel P K h F D tag Y I) (s : P.Singles I K h) (fit : K ⊆ Finset.range (n + 1))
+  (bound : Finset.card K ≤ ∑ x ∈ I, Segment.Slice.count K x + ∑ i ∈ F, Segment.Duo.count K (D i)) :
+  P.Partition K h I.card F.card (Finset.image tag F).card
+CycleLengths.Arrangement.Supports.live.{u_1} {V : Type u_1} {G : SimpleGraph V} {n h : ℕ} {P : Segment G n}
+  {K : Mesh.Row} {d : Segment.Duo n} (v : Arrangement.Supports P K (d.L.row ∪ d.R.row))
+  (small : d.L.size + d.R.size ≤ h) (link : ∃ i ∈ d.L.row, ∃ j ∈ d.R.row, G.Adj (P.v i) (P.v j)) : P.Live d K h
+structure CycleLengths.Arrangement.NestedRows.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} (F : Finset ι)
+  (L R : ι → Mesh.Row) (tag : ι → κ) : Prop
+number of parameters: 6
+fields:
+  CycleLengths.Arrangement.NestedRows.order : ∀ i ∈ F,
+      ∀ j ∈ F,
+        i ≠ j →
+          Arrangement.Ahead (R i) (L j) ∨
+            Arrangement.Ahead (R j) (L i) ∨ Arrangement.Wraps L R i j ∨ Arrangement.Wraps L R j i
+  CycleLengths.Arrangement.NestedRows.different : ∀ i ∈ F, ∀ j ∈ F, Arrangement.Ahead (R i) (L j) → tag i ≠ tag j
+  CycleLengths.Arrangement.NestedRows.grouped : ∀ i ∈ F,
+      ∀ k ∈ F,
+        ∀ j ∈ F,
+          tag i = tag k →
+            tag i ≠ tag j → Arrangement.Wraps L R i k → Arrangement.Wraps L R i j → Arrangement.Wraps L R k j
+constructor:
+  CycleLengths.Arrangement.NestedRows.mk.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} {F : Finset ι} {L R : ι → Mesh.Row}
+    {tag : ι → κ}
+    (order :
+      ∀ i ∈ F,
+        ∀ j ∈ F,
+          i ≠ j →
+            Arrangement.Ahead (R i) (L j) ∨
+              Arrangement.Ahead (R j) (L i) ∨ Arrangement.Wraps L R i j ∨ Arrangement.Wraps L R j i)
+    (different : ∀ i ∈ F, ∀ j ∈ F, Arrangement.Ahead (R i) (L j) → tag i ≠ tag j)
+    (grouped :
+      ∀ i ∈ F,
+        ∀ k ∈ F,
+          ∀ j ∈ F,
+            tag i = tag k →
+              tag i ≠ tag j → Arrangement.Wraps L R i k → Arrangement.Wraps L R i j → Arrangement.Wraps L R k j) :
+    Arrangement.NestedRows F L R tag
+structure CycleLengths.Arrangement.Scheme.{u_1, u_2, u_3} {ι : Type u_1} {κ : Type u_2} {V : Type u_3}
+  {G : SimpleGraph V} {n : ℕ} (P : Segment G n) (K : Mesh.Row) (h : ℕ) (I : Finset Mesh.Row) (F : Finset ι)
+  (L R : ι → Mesh.Row) (tag : ι → κ) : Prop
+number of parameters: 13
+fields:
+  CycleLengths.Arrangement.Scheme.nested : Arrangement.NestedRows F L R tag
+  CycleLengths.Arrangement.Scheme.pair : ∀ i ∈ F,
+      Arrangement.Piece n (L i) ∧
+        Arrangement.Piece n (R i) ∧
+          Arrangement.Ahead (L i) (R i) ∧
+            Finset.card (L i) + Finset.card (R i) ≤ h ∧
+              Arrangement.Supports P K (L i ∪ R i) ∧ ∃ x ∈ L i, ∃ y ∈ R i, G.Adj (P.v x) (P.v y)
+  CycleLengths.Arrangement.Scheme.single : ∀ x ∈ I,
+      Arrangement.Piece n x ∧ Finset.card x ≤ h ∧ Arrangement.Supports P K x
+  CycleLengths.Arrangement.Scheme.unique : ∀ x ∈ I, ∀ y ∈ I, x ≠ y → Disjoint x y
+  CycleLengths.Arrangement.Scheme.separate : ∀ i ∈ F, ∀ x ∈ I, Disjoint x (L i) ∧ Disjoint x (R i)
+  CycleLengths.Arrangement.Scheme.cover : ∀ x ∈ K, (∃ t ∈ I, x ∈ t) ∨ ∃ i ∈ F, x ∈ L i ∪ R i
+constructor:
+  CycleLengths.Arrangement.Scheme.mk.{u_1, u_2, u_3} {ι : Type u_1} {κ : Type u_2} {V : Type u_3} {G : SimpleGraph V}
+    {n : ℕ} {P : Segment G n} {K : Mesh.Row} {h : ℕ} {I : Finset Mesh.Row} {F : Finset ι} {L R : ι → Mesh.Row}
+    {tag : ι → κ} (nested : Arrangement.NestedRows F L R tag)
+    (pair :
+      ∀ i ∈ F,
+        Arrangement.Piece n (L i) ∧
+          Arrangement.Piece n (R i) ∧
+            Arrangement.Ahead (L i) (R i) ∧
+              Finset.card (L i) + Finset.card (R i) ≤ h ∧
+                Arrangement.Supports P K (L i ∪ R i) ∧ ∃ x ∈ L i, ∃ y ∈ R i, G.Adj (P.v x) (P.v y))
+    (single : ∀ x ∈ I, Arrangement.Piece n x ∧ Finset.card x ≤ h ∧ Arrangement.Supports P K x)
+    (unique : ∀ x ∈ I, ∀ y ∈ I, x ≠ y → Disjoint x y) (separate : ∀ i ∈ F, ∀ x ∈ I, Disjoint x (L i) ∧ Disjoint x (R i))
+    (cover : ∀ x ∈ K, (∃ t ∈ I, x ∈ t) ∨ ∃ i ∈ F, x ∈ L i ∪ R i) : Arrangement.Scheme P K h I F L R tag
+CycleLengths.Arrangement.Scheme.partition.{u_1, u_2, u_3} {ι : Type u_1} {κ : Type u_2} {V : Type u_3} [DecidableEq ι]
+  [DecidableEq κ] {G : SimpleGraph V} {n h : ℕ} {P : Segment G n} {K : Mesh.Row} {I : Finset Mesh.Row} {F : Finset ι}
+  {L R : ι → Mesh.Row} {tag : ι → κ} (v : Arrangement.Scheme P K h I F L R tag) (hn : 0 < n) :
+  P.Partition K h I.card F.card (Finset.image tag F).card
+CycleLengths.Arrangement.Placed.free {A T M : Mesh.Row} {f X x : ℕ → ℕ} {n r : ℕ} {C : ℕ → Shorten.BoxName}
+  (v : Arrangement.Placed n r T f A X x) (ok : ∀ i ∈ A, x i ∉ M)
+  (e : Shorten.freeSides A C X (Finset.image (Shorten.location T f) M)) (a : Shorten.BoxName) :
+  Disjoint (Arrangement.spanAt A C x a) M
+CycleLengths.Arrangement.Placed.width.{u_1} {κ : Type u_1} {A T D : Mesh.Row} {f X x : ℕ → ℕ} {n r w : ℕ} {a : κ}
+  {C : ℕ → κ} [DecidableEq κ] (v : Arrangement.Placed n r T f A X x) (cap : ∀ (x : ℕ), (Shorten.heads T f {x}).card ≤ r)
+  (cut : Shorten.Narrow (2 * (n + 1)) D w) (ha : a ∈ Finset.image C A)
+  (common : ∀ i ∈ A, ∀ j ∈ A, C i = C j → Shorten.level D (X i) = Shorten.level D (X j)) :
+  Shorten.width T f (Arrangement.spanAt A C x a) ≤ w + 2 * r
+structure CycleLengths.Arrangement.Raw (n w : ℕ) (T : Mesh.Row) (f : ℕ → ℕ) (M A : Mesh.Row) (C : ℕ → Arrangement.Tile)
+  (L R : Arrangement.Tile → Mesh.Row) (U V : Shorten.BoxName → Mesh.Row) (O : Shorten.BoxName → Bool) : Prop
+number of parameters: 12
+fields:
+  CycleLengths.Arrangement.Raw.sub : A ⊆ T
+  CycleLengths.Arrangement.Raw.sides : Arrangement.Sides n M (Finset.image (fun i => (C i).1) A) U V
+  CycleLengths.Arrangement.Raw.pairs : ∀ a ∈ Finset.image C A,
+      Arrangement.Piece n (L a) ∧
+        Arrangement.Piece n (R a) ∧
+          L a ⊆ U a.1 ∧ R a ⊆ V a.1 ∧ Shorten.width T f (L a) ≤ w ∧ Shorten.width T f (R a) ≤ w
+  CycleLengths.Arrangement.Raw.occupied : ∀ i ∈ A,
+      Arrangement.lowSite T f i ∈ L (C i) ∧ Arrangement.highSite T f i ∈ R (C i)
+  CycleLengths.Arrangement.Raw.straight : ∀ a ∈ Finset.image C A,
+      ∀ b ∈ Finset.image C A,
+        a.1 = b.1 →
+          a ≠ b →
+            Arrangement.Ahead (L a) (L b) ∧ Arrangement.sideOrder (O a.1) (R a) (R b) ∨
+              Arrangement.Ahead (L b) (L a) ∧ Arrangement.sideOrder (O a.1) (R b) (R a)
+constructor:
+  CycleLengths.Arrangement.Raw.mk {n w : ℕ} {T : Mesh.Row} {f : ℕ → ℕ} {M A : Mesh.Row} {C : ℕ → Arrangement.Tile}
+    {L R : Arrangement.Tile → Mesh.Row} {U V : Shorten.BoxName → Mesh.Row} {O : Shorten.BoxName → Bool} (sub : A ⊆ T)
+    (sides : Arrangement.Sides n M (Finset.image (fun i => (C i).1) A) U V)
+    (pairs :
+      ∀ a ∈ Finset.image C A,
+        Arrangement.Piece n (L a) ∧
+          Arrangement.Piece n (R a) ∧
+            L a ⊆ U a.1 ∧ R a ⊆ V a.1 ∧ Shorten.width T f (L a) ≤ w ∧ Shorten.width T f (R a) ≤ w)
+    (occupied : ∀ i ∈ A, Arrangement.lowSite T f i ∈ L (C i) ∧ Arrangement.highSite T f i ∈ R (C i))
+    (straight :
+      ∀ a ∈ Finset.image C A,
+        ∀ b ∈ Finset.image C A,
+          a.1 = b.1 →
+            a ≠ b →
+              Arrangement.Ahead (L a) (L b) ∧ Arrangement.sideOrder (O a.1) (R a) (R b) ∨
+                Arrangement.Ahead (L b) (L a) ∧ Arrangement.sideOrder (O a.1) (R b) (R a)) :
+    Arrangement.Raw n w T f M A C L R U V O
+def CycleLengths.Arrangement.RawPacking : ℕ → Mesh.Row → (ℕ → ℕ) → Mesh.Row → ℕ → ℕ → ℕ → Prop :=
+fun n T f M d r k =>
+  d ≤ k ∧
+    ∃ A B C L R U V O,
+      Arrangement.Raw n (Arrangement.capacity n k r) T f M A C L R U V O ∧
+        B ⊆ T ∧
+          Disjoint A B ∧
+            (∀ i ∈ B, Shorten.room k d * (Shorten.highEnd T f i - Shorten.lowEnd T f i) < 2 * (n + 1)) ∧
+              (Finset.image C A).card ≤ 3 * k ∧
+                (d * ((Arrangement.families A C).card + 1)) ^ 2 ≤ k ∧
+                  d * (T \ (A ∪ B)).card ≤ 18 * (n + 1) + d * (Finset.card M * (r + 1))
+CycleLengths.Arrangement.packed_rows {T M : Mesh.Row} {f : ℕ → ℕ} {n d r K : ℕ} (p : Shorten.Packed (n + 1) T f M d r K)
+  (u : Shorten.Arrows (n + 1) T f) (cap : ∀ (i : ℕ), (Shorten.heads T f {i}).card ≤ r) (hd : 0 < d) :
+  ∃ k ≤ K, Arrangement.RawPacking n T f M d r k
+CycleLengths.Arrangement.Raw.clamps {n w t : ℕ} {Z T M : Mesh.Row} {f : ℕ → ℕ} {C : ℕ → Arrangement.Tile}
+  {L R : Arrangement.Tile → Mesh.Row} {U V : Shorten.BoxName → Mesh.Row} {O : Shorten.BoxName → Bool}
+  (v : Arrangement.Raw n w T f M Z C L R U V O) (ar : Shorten.Arrows (n + 1) T f) (tp : 0 < t) :
+  ∃ A ⊆ Finset.image C Z,
+    (Finset.image C Z \ A).card ≤ (Arrangement.families Z C).card * (2 * (t + 1)) ∧
+      ∃ p q,
+        ∀ g ∈ Finset.image Prod.fst A,
+          Arrangement.Clamp T f (Shorten.unitWidth (4 * (n + 1)) t) A L R U V O g (p g) (q g)
+CycleLengths.Arrangement.lead_switch.{u_1} {X : Type u_1} {G : SimpleGraph X} {n a b c d : ℕ} {P : Segment G n}
+  {L : List ℕ} {W : Mesh.Row} (v : Shorten.Reroute P L) (u : Arrangement.Cut W L a b) (t : Arrangement.Cut W L c d)
+  (l : Shorten.pos L b < Shorten.pos L c) (p : G.Adj (P.v a) (P.v c)) (q : G.Adj (P.v b) (P.v d)) :
+  ∃ M, Shorten.Reroute P M ∧ Arrangement.Remains W L M ∧ Arrangement.Touch M b d
+CycleLengths.Arrangement.weave.{u_1} {X : Type u_1} {G : SimpleGraph X} {n a b c d e k g h : ℕ} {P : Segment G n}
+  {L : List ℕ} {W : Mesh.Row} (v : Shorten.Reroute P L) (u : Arrangement.Cut W L a b) (t : Arrangement.Cut W L c d)
+  (r : Arrangement.Cut W L e k) (w : Arrangement.Cut W L g h) (l : Shorten.pos L b < Shorten.pos L c)
+  (m : Shorten.pos L d < Shorten.pos L e) (o : Shorten.pos L k < Shorten.pos L g) (p : G.Adj (P.v a) (P.v k))
+  (q : G.Adj (P.v b) (P.v e)) (s : G.Adj (P.v c) (P.v h)) (z : G.Adj (P.v d) (P.v g)) :
+  ∃ M, Shorten.Reroute P M ∧ Arrangement.Remains W L M ∧ Arrangement.Touch M b e ∧ Arrangement.Touch M d g
+CycleLengths.Arrangement.Rig.opposite {n t : ℕ} {T M : Mesh.Row} {f : ℕ → ℕ} {U V : Shorten.BoxName → Mesh.Row}
+  {g : Shorten.BoxName} {P Q : Arrangement.Rail} {G H : Finset Shorten.BoxName}
+  {p q : Shorten.BoxName → Arrangement.Rail} {D : List ℕ} (v : Arrangement.Rig n t T f M G U V p q)
+  (a : Arrangement.Progress n G H p q D) (m : Arrangement.MaximalAt n G H p q) (hg : g ∈ G)
+  (z : Arrangement.Facing p q g D P Q) : Arrangement.Opposed D P Q
+CycleLengths.Arrangement.Rig.no_alternate {n t : ℕ} {T M : Mesh.Row} {f : ℕ → ℕ} {U V : Shorten.BoxName → Mesh.Row}
+  {g h : Shorten.BoxName} {P Q : Arrangement.Rail} {G H : Finset Shorten.BoxName}
+  {p q : Shorten.BoxName → Arrangement.Rail} {D : List ℕ} {S B : Arrangement.Rail}
+  (v : Arrangement.Rig n t T f M G U V p q) (a : Arrangement.Progress n G H p q D) (m : Arrangement.MaximalAt n G H p q)
+  (hg : g ∈ G) (hh : h ∈ G) (ne : g ≠ h) (z : Arrangement.Facing p q g D P Q) (y : Arrangement.Facing p q h D S B)
+  (l : Shorten.pos D P.b < Shorten.pos D S.b) (r : Shorten.pos D S.b < Shorten.pos D Q.b)
+  (k : Shorten.pos D Q.b < Shorten.pos D B.b) : False
+CycleLengths.Arrangement.Rig.turn_rows {n w t : ℕ} {A : Finset Arrangement.Tile} {Z T M : Mesh.Row} {f : ℕ → ℕ}
+  {C : ℕ → Arrangement.Tile} {L R : Arrangement.Tile → Mesh.Row} {U V : Shorten.BoxName → Mesh.Row}
+  {O : Shorten.BoxName → Bool} {H : Finset Shorten.BoxName} {p q : Shorten.BoxName → Arrangement.Rail} {D : List ℕ}
+  (v : Arrangement.Rig n t T f M (Finset.image Prod.fst A) U V p q)
+  (a : Arrangement.Progress n (Finset.image Prod.fst A) H p q D)
+  (m : Arrangement.MaximalAt n (Finset.image Prod.fst A) H p q) (raw : Arrangement.Raw n w T f M Z C L R U V O)
+  (s : A ⊆ Finset.image C Z) (c : ∀ g ∈ Finset.image Prod.fst A, Arrangement.Clamp T f t A L R U V O g (p g) (q g)) :
+  Arrangement.Reordered D A L R (Arrangement.turn D p q L R) (Arrangement.turn D p q R L)
+    (Arrangement.held p q (Finset.image Prod.fst A))
+CycleLengths.Arrangement.fill_windows {n r : ℕ} {A : Finset Arrangement.Tile} {T : Mesh.Row} {f : ℕ → ℕ}
+  {L R : Arrangement.Tile → Mesh.Row} {k u : ℕ} {W B N : Mesh.Row} (ar : Shorten.Arrows (n + 1) T f)
+  (cap : ∀ (x : ℕ), (Shorten.heads T f {x}).card ≤ r) (p : 0 < k) (s : B ⊆ T)
+  (short : ∀ x ∈ B, Shorten.highEnd T f x - Shorten.lowEnd T f x ≤ u) (mask : Shorten.Guard N W)
+  (cuts : ∀ i ∈ A, Shorten.Guard N (Arrangement.patch L R i)) :
+  ∃ S I,
+    Arrangement.WindowsFor n (Shorten.unitWidth (2 * (n + 1)) k) T f B W A L R S I ∧
+      I.card ≤ k + 2 * Finset.card N + 1 ∧
+        (B \ S).card ≤ Shorten.width T f W + (k + 2 * Finset.card N) * (2 * (u + r) + 1) ∧ ∀ X ∈ I, Disjoint X N
+CycleLengths.Arrangement.rows_on_path.{u_1} {n w : ℕ} {A : Finset Arrangement.Tile} {Z T M : Mesh.Row} {f : ℕ → ℕ}
+  {C : ℕ → Arrangement.Tile} {L R : Arrangement.Tile → Mesh.Row} {U V : Shorten.BoxName → Mesh.Row}
+  {O : Shorten.BoxName → Bool} {D : List ℕ} {E : Shorten.LinksSet} {u : ℕ} {W B S : Mesh.Row} {I : Finset Mesh.Row}
+  {J K : Arrangement.Tile → Mesh.Row} {α : Type u_1} {Γ : SimpleGraph α} {P₀ : Segment Γ n}
+  (v : Arrangement.Raw n w T f M Z C L R U V O) (s : A ⊆ Finset.image C Z)
+  (y : Arrangement.WindowsFor n u T f B W A L R S I) (le : u ≤ 2 * w) (b : Arrangement.Reordered D A L R J K W)
+  (k : Shorten.Intact (n + 1) W D) (g : Shorten.Reroute (Shorten.basePath n E) D) (skip : Arrangement.Skips T f)
+  (r : Shorten.Reroute P₀ D) (wire : Shorten.Wired P₀ T f) :
+  let Y := Arrangement.longKept Z C A ∪ S;
+  (∀ x ∈ Y, x ∈ D) ∧
+    Arrangement.Scheme r.path (Arrangement.placed D (Arrangement.spare Y f E)) (2 * w)
+      (Finset.image (Arrangement.placed D) I) A J K Prod.fst
+structure CycleLengths.Arrangement.RegularData.{u_2} (n k r : ℕ) (T : Mesh.Row) (f : ℕ → ℕ) (M : Mesh.Row) (D : List ℕ)
+  (W Y : Mesh.Row) (E : Shorten.LinksSet) (g : ℕ) : Prop
+number of parameters: 11
+fields:
+  CycleLengths.Arrangement.RegularData.sub : Y ⊆ T
+  CycleLengths.Arrangement.RegularData.mem : ∀ x ∈ Y, x ∈ D
+  CycleLengths.Arrangement.RegularData.intact : Shorten.Intact (n + 1) W D
+  CycleLengths.Arrangement.RegularData.free : Disjoint M W
+  CycleLengths.Arrangement.RegularData.edges : E ⊆ Shorten.arrowsE T f
+  CycleLengths.Arrangement.RegularData.size : Finset.card E ≤ g * 4
+  CycleLengths.Arrangement.RegularData.route : Shorten.Reroute (Shorten.basePath n E) D
+  CycleLengths.Arrangement.RegularData.scheme : ∀ {α : Type u_2} {Γ : SimpleGraph α} {P : Segment Γ n}
+      (r' : Shorten.Reroute P D),
+      Shorten.Wired P T f →
+        Arrangement.Excluding r'.path (Arrangement.placed D Y) (2 * Arrangement.capacity n k r) (44 * k) (3 * k) g
+  CycleLengths.Arrangement.RegularData.trace : Arrangement.Traced D (Shorten.arrowsE T f) (Arrangement.placed D Y)
+      (2 * Arrangement.capacity n k r) (44 * k) (3 * k) g
+constructor:
+  CycleLengths.Arrangement.RegularData.mk.{u_2} {n k r : ℕ} {T : Mesh.Row} {f : ℕ → ℕ} {M : Mesh.Row} {D : List ℕ}
+    {W Y : Mesh.Row} {E : Shorten.LinksSet} {g : ℕ} (sub : Y ⊆ T) (mem : ∀ x ∈ Y, x ∈ D)
+    (intact : Shorten.Intact (n + 1) W D) (free : Disjoint M W) (edges : E ⊆ Shorten.arrowsE T f)
+    (size : Finset.card E ≤ g * 4) (route : Shorten.Reroute (Shorten.basePath n E) D)
+    (scheme :
+      ∀ {α : Type u_2} {Γ : SimpleGraph α} {P : Segment Γ n} (r' : Shorten.Reroute P D),
+        Shorten.Wired P T f →
+          Arrangement.Excluding r'.path (Arrangement.placed D Y) (2 * Arrangement.capacity n k r) (44 * k) (3 * k) g)
+    (trace :
+      Arrangement.Traced D (Shorten.arrowsE T f) (Arrangement.placed D Y) (2 * Arrangement.capacity n k r) (44 * k)
+        (3 * k) g) :
+    Arrangement.RegularData n k r T f M D W Y E g
+structure CycleLengths.Arrangement.SizeControl (d n k r g : ℕ) : Prop
+number of parameters: 5
+fields:
+  CycleLengths.Arrangement.SizeControl.large : d ≤ k
+  CycleLengths.Arrangement.SizeControl.root : d * (g + 1) ≤ k.sqrt
+  CycleLengths.Arrangement.SizeControl.width : k * Arrangement.capacity n k r ≤ 3 * (n + 1)
+  CycleLengths.Arrangement.SizeControl.lower : 2 * (n + 1) ≤ k * Arrangement.capacity n k r
+  CycleLengths.Arrangement.SizeControl.groups : d * ((g + 1) * (2 * Arrangement.capacity n k r)) ≤ 6 * (n + 1)
+  CycleLengths.Arrangement.SizeControl.scale : d ≤ k / 2 ∧
+      (d / 2 * g) ^ 2 ≤ k / 2 ∧
+        44 * k + 2 * (3 * k) ≤ 100 * (k / 2 + 1) ∧
+          2 * Arrangement.capacity n k r ≤ Shorten.unitWidth (3 * (n + 1)) (k / 2)
+constructor:
+  CycleLengths.Arrangement.SizeControl.mk {d n k r g : ℕ} (large : d ≤ k) (root : d * (g + 1) ≤ k.sqrt)
+    (width : k * Arrangement.capacity n k r ≤ 3 * (n + 1)) (lower : 2 * (n + 1) ≤ k * Arrangement.capacity n k r)
+    (groups : d * ((g + 1) * (2 * Arrangement.capacity n k r)) ≤ 6 * (n + 1))
+    (scale :
+      d ≤ k / 2 ∧
+        (d / 2 * g) ^ 2 ≤ k / 2 ∧
+          44 * k + 2 * (3 * k) ≤ 100 * (k / 2 + 1) ∧
+            2 * Arrangement.capacity n k r ≤ Shorten.unitWidth (3 * (n + 1)) (k / 2)) :
+    Arrangement.SizeControl d n k r g
+CycleLengths.Arrangement.lemma3_9.{u} {n K r d : ℕ} {T M : Mesh.Row} {f : ℕ → ℕ}
+  (a : Shorten.Packed (n + 1) T f M d r K) (ar : Shorten.Arrows (n + 1) T f)
+  (cap : ∀ (x : ℕ), (Shorten.heads T f {x}).card ≤ r) (skip : Arrangement.Skips T f) (hd : 4 ≤ d)
+  (l : d * K * (r + 1) ≤ n + 1) (marks : d * Finset.card M * (r + 1) ≤ n + 1) :
+  ∃ k ≤ K,
+    ∃ g D W Y E,
+      Arrangement.RegularData n k r T f M D W Y E g ∧
+        Arrangement.SizeControl d n k r g ∧ d * Shorten.width T f W ≤ 24 * (n + 1) ∧ d * (T \ Y).card ≤ 150 * (n + 1)
+CycleLengths.Arrangement.SizeControl.suitable {n k r d g N t m j l x : ℕ} (c : Arrangement.SizeControl d n k r g)
+  (hd : 0 < d) (s : N ≤ m + 1) (ratio : n + 1 ≤ 8 * (m + 1)) (high : k * t ≤ n + 1) (large : 48 * t ≤ d)
+  (a : j ≤ 44 * k) (b : l ≤ 3 * k) (e : x ≤ g) : Segment.suitable 2400 t N m (2 * Arrangement.capacity n k r) j l x
+inductive CycleLengths.Shorten.Exchange : ℕ → Mesh.Row → (ℕ → ℕ) → Mesh.Row → Mesh.Row → Prop
+number of parameters: 4
+constructors:
+CycleLengths.Shorten.Exchange.two : ∀ {n : ℕ} {T : Mesh.Row} {f : ℕ → ℕ} {M : Mesh.Row} {a b c d : ℕ},
+  a < b →
+    b < c →
+      c < d →
+        d ≤ n →
+          Disjoint (Finset.Icc a b) M →
+            Disjoint (Finset.Icc c d) M →
+              Shorten.UsesArrow T f a c →
+                Shorten.UsesArrow T f b d → Shorten.Exchange n T f M (Finset.Ioo a b ∪ Finset.Ioo c d)
+CycleLengths.Shorten.Exchange.four : ∀ {n : ℕ} {T : Mesh.Row} {f : ℕ → ℕ} {M : Mesh.Row} {a x y d e k g h : ℕ}
+  {p q : Bool},
+  Shorten.Eight 0 a x y d e k g h →
+    d ≤ n →
+      k ≤ n →
+        h ≤ n →
+          Disjoint (Finset.Icc a d) M →
+            Disjoint (Finset.Icc e k) M →
+              Disjoint (Finset.Icc g h) M →
+                Shorten.Pattern4 (Shorten.UsesArrow T f) p q a x y d e k g h →
+                  Shorten.Exchange n T f M (Shorten.cutFour a x y d e k g h)
+def CycleLengths.Shorten.Stalled : ℕ → Mesh.Row → (ℕ → ℕ) → Mesh.Row → ℚ → ℕ → ℕ → Prop :=
+fun n T f M ε t m => ∀ (X : Mesh.Row), Shorten.Exchange n T f M X → ¬Shorten.Cheap T f ε t m X 4
+structure CycleLengths.Shorten.Barrier (H : Mesh.Row) (σ : ℕ → ℕ) (M F : Mesh.Row) (ε : ℚ) (r m : ℕ) (u : ℚ) : Prop
+number of parameters: 8
+fields:
+  CycleLengths.Shorten.Barrier.cross : ∀ {a b c d : ℕ},
+      a + r < b →
+        b + r < c →
+          c + r < d →
+            Disjoint (Finset.Icc a b) M →
+              Disjoint (Finset.Icc c d) M →
+                Shorten.coupled H F σ a c →
+                  Shorten.coupled H F σ b d →
+                    (Finset.Icc a b ∪ Finset.Icc c d).card ≤ m →
+                      -u ≤ Shorten.debt H σ ε (Finset.Icc a b ∪ Finset.Icc c d)
+  CycleLengths.Shorten.Barrier.quad : ∀ {a x y d e k g h : ℕ} {p q : Bool},
+      Shorten.Eight r a x y d e k g h →
+        Disjoint (Finset.Icc a d) M →
+          Disjoint (Finset.Icc e k) M →
+            Disjoint (Finset.Icc g h) M →
+              Shorten.Pattern4 (Shorten.coupled H F σ) p q a x y d e k g h →
+                (Shorten.spanFour a x y d e k g h).card ≤ m → -u ≤ Shorten.debt H σ ε (Shorten.spanFour a x y d e k g h)
+constructor:
+  CycleLengths.Shorten.Barrier.mk {H : Mesh.Row} {σ : ℕ → ℕ} {M F : Mesh.Row} {ε : ℚ} {r m : ℕ} {u : ℚ}
+    (cross :
+      ∀ {a b c d : ℕ},
+        a + r < b →
+          b + r < c →
+            c + r < d →
+              Disjoint (Finset.Icc a b) M →
+                Disjoint (Finset.Icc c d) M →
+                  Shorten.coupled H F σ a c →
+                    Shorten.coupled H F σ b d →
+                      (Finset.Icc a b ∪ Finset.Icc c d).card ≤ m →
+                        -u ≤ Shorten.debt H σ ε (Finset.Icc a b ∪ Finset.Icc c d))
+    (quad :
+      ∀ {a x y d e k g h : ℕ} {p q : Bool},
+        Shorten.Eight r a x y d e k g h →
+          Disjoint (Finset.Icc a d) M →
+            Disjoint (Finset.Icc e k) M →
+              Disjoint (Finset.Icc g h) M →
+                Shorten.Pattern4 (Shorten.coupled H F σ) p q a x y d e k g h →
+                  (Shorten.spanFour a x y d e k g h).card ≤ m →
+                    -u ≤ Shorten.debt H σ ε (Shorten.spanFour a x y d e k g h)) :
+    Shorten.Barrier H σ M F ε r m u
+CycleLengths.Shorten.Corresponds.exact {T : Mesh.Row} {f σ : ℕ → ℕ} {n : ℕ} (s : Shorten.Corresponds n T f σ)
+  (X : Mesh.Row) (ε : ℚ) : Shorten.debt (Shorten.tokens T f) σ ε (Shorten.excluded T f X) = Shorten.delta T f ε X
+CycleLengths.Shorten.Stalled.barrier {T M : Mesh.Row} {f σ ρ : ℕ → ℕ} {n r m t : ℕ} {ε : ℚ}
+  (v : Shorten.Stalled n T f M ε t m) (s : Shorten.Decoded (n + 1) T f σ ρ r) (ep : 0 ≤ ε) (eu : ε ≤ 1) :
+  Shorten.Barrier (Shorten.tokens T f) σ (Finset.image (Shorten.location T f) M) (Shorten.excluded T f M) ε r m
+    ((1 + ε) * ↑t + 8 + 24 * (↑r + 1))
+structure CycleLengths.Shorten.Solo (H : Mesh.Row) (σ : ℕ → ℕ) (F S : Mesh.Row) (ε : ℚ) (r w L : ℕ) (u v : ℚ) : Prop
+number of parameters: 10
+fields:
+  CycleLengths.Shorten.Solo.split : ∀ x ∈ S, ∀ y ∈ S, Disjoint (Finset.Icc x y) (Shorten.band (σ x) (σ y))
+  CycleLengths.Shorten.Solo.inflow : ∀ x ∈ S,
+      ∀ y ∈ S, ∀ i ∈ Shorten.inbound H σ (Finset.Icc x y), i ∈ S ∨ i ∈ F ∨ i ∈ Shorten.cutsNear w x y
+  CycleLengths.Shorten.Solo.low : ∀ x ∈ S,
+      ∀ y ∈ S, ↑L * Shorten.pressure H ε (Shorten.band (σ x) (σ y)) ≤ -↑(Shorten.band (σ x) (σ y)).card + v
+  CycleLengths.Shorten.Solo.rise : ∀ x ∈ S,
+      ∀ y ∈ S, x + r < y → σ x + r < σ y → -u ≤ Shorten.debt H σ ε (Finset.Icc x y ∪ Shorten.band (σ x) (σ y))
+constructor:
+  CycleLengths.Shorten.Solo.mk {H : Mesh.Row} {σ : ℕ → ℕ} {F S : Mesh.Row} {ε : ℚ} {r w L : ℕ} {u v : ℚ}
+    (split : ∀ x ∈ S, ∀ y ∈ S, Disjoint (Finset.Icc x y) (Shorten.band (σ x) (σ y)))
+    (inflow : ∀ x ∈ S, ∀ y ∈ S, ∀ i ∈ Shorten.inbound H σ (Finset.Icc x y), i ∈ S ∨ i ∈ F ∨ i ∈ Shorten.cutsNear w x y)
+    (low :
+      ∀ x ∈ S, ∀ y ∈ S, ↑L * Shorten.pressure H ε (Shorten.band (σ x) (σ y)) ≤ -↑(Shorten.band (σ x) (σ y)).card + v)
+    (rise :
+      ∀ x ∈ S,
+        ∀ y ∈ S, x + r < y → σ x + r < σ y → -u ≤ Shorten.debt H σ ε (Finset.Icc x y ∪ Shorten.band (σ x) (σ y))) :
+    Shorten.Solo H σ F S ε r w L u v
+CycleLengths.Shorten.Solo.rise_bound {H F : Mesh.Row} {σ : ℕ → ℕ} {n r i j a b t : ℕ} {ε u v : ℚ} {S : Mesh.Row}
+  {w L : ℕ} (s : Shorten.Board n H σ) (q : Shorten.Solo H σ F S ε r w L u v) (ep : 0 ≤ ε)
+  (sl : Shorten.Slack r w L t u v) (h : Shorten.climbs S σ r a b i j) : σ j - σ i ≤ Shorten.dilation F w L t a b
+CycleLengths.Shorten.Solo.negative {H F : Mesh.Row} {σ : ℕ → ℕ} {n r x y b t : ℕ} {ε u v : ℚ} {S : Mesh.Row} {w L : ℕ}
+  (s : Shorten.Board n H σ) (q : Shorten.Solo H σ F S ε r w L u v) (ep : 0 ≤ ε) (sl : Shorten.Slack r w L t u v)
+  (a : x ∈ S) (c : y ∈ S) (far : x + b ≤ y) (p : 4 * Shorten.coefficient L * (4 * w + 2 + t) ≤ b)
+  (good : 4 * Shorten.coefficient L * (Finset.Icc x y ∩ F).card ≤ (Finset.Icc x y).card) :
+  Shorten.negative H σ ε L b x y
+CycleLengths.Shorten.discard_high (n C : ℕ) (F : Mesh.Row) :
+  ∃ A, Finset.card A ≤ 3 * C * Finset.card F ∧ ∀ x ∉ A, ∀ y < n, C * (Finset.Icc x y ∩ F).card ≤ (Finset.Icc x y).card
+CycleLengths.Shorten.Barrier.no_aabb {H X Y Z M F : Mesh.Row} {σ : ℕ → ℕ} {n r x y a b d m : ℕ} {ε u : ℚ} {L : ℕ}
+  (s : Shorten.Board n H σ) (o : Shorten.Barrier H σ M F ε r m u) (sx : Shorten.Patch M m X) (sy : Shorten.Patch M m Y)
+  (sz : Shorten.Patch M m Z) (phase : Shorten.follows r X Y Z) (uy : Shorten.remote r X Y) (uz : Shorten.remote r X Z)
+  (ay : Shorten.castsTo H F σ X Y a) (xy : Shorten.castsTo H F σ X Y x) (yz : Shorten.castsTo H F σ X Z y)
+  (dz : Shorten.castsTo H F σ X Z d) (ax : a + r < x) (sep : x + r < y) (yd : y + r < d) (e : σ x + r < σ a)
+  (g : σ d + r < σ y) (small : 4 * ↑L * u < ↑b) (h : Shorten.negative H σ ε L b a x)
+  (k : Shorten.negative H σ ε L b y d) : False
+CycleLengths.Shorten.fringe {H : Mesh.Row} {σ : ℕ → ℕ} {n r b : ℕ} {S : Mesh.Row} (s : Shorten.Board n H σ)
+  (p : S ⊆ Shorten.activeEnds H σ) (e : ∀ x ∈ S, σ x ∉ S) (h : r < b) :
+  ∃ D ⊆ S, Finset.card D ≤ 12 * b ∧ ∀ i ∈ S, i ∉ D → Shorten.buffered S σ r b i
+structure CycleLengths.Shorten.Net (H : Mesh.Row) (σ : ℕ → ℕ) (M F : Mesh.Row) (ε : ℚ) (r m L b : ℕ) (S : Mesh.Row)
+  (tag : ℕ → ℕ) (pieces : ℕ → Mesh.Row) : Prop
+number of parameters: 12
+fields:
+  CycleLengths.Shorten.Net.home : ∀ i ∈ S, i ∈ pieces (tag i)
+  CycleLengths.Shorten.Net.safe : ∀ i ∈ S, σ i ∈ S ∧ Shorten.canUse H F σ i ∧ tag i ≠ tag (σ i)
+  CycleLengths.Shorten.Net.patch : ∀ (a : ℕ), Shorten.Patch M m (pieces a)
+  CycleLengths.Shorten.Net.apart : ∀ (a c : ℕ), a ≠ c → Shorten.remote r (pieces a) (pieces c)
+  CycleLengths.Shorten.Net.neg : ∀ (a c : ℕ), Shorten.NegPairs H σ ε L b (Shorten.channel S σ tag a c)
+constructor:
+  CycleLengths.Shorten.Net.mk {H : Mesh.Row} {σ : ℕ → ℕ} {M F : Mesh.Row} {ε : ℚ} {r m L b : ℕ} {S : Mesh.Row}
+    {tag : ℕ → ℕ} {pieces : ℕ → Mesh.Row} (home : ∀ i ∈ S, i ∈ pieces (tag i))
+    (safe : ∀ i ∈ S, σ i ∈ S ∧ Shorten.canUse H F σ i ∧ tag i ≠ tag (σ i))
+    (patch : ∀ (a : ℕ), Shorten.Patch M m (pieces a))
+    (apart : ∀ (a c : ℕ), a ≠ c → Shorten.remote r (pieces a) (pieces c))
+    (neg : ∀ (a c : ℕ), Shorten.NegPairs H σ ε L b (Shorten.channel S σ tag a c)) :
+    Shorten.Net H σ M F ε r m L b S tag pieces
+CycleLengths.Shorten.Net.pack.{u_1} {H M F : Mesh.Row} {σ : ℕ → ℕ} {n r b d k m : ℕ} {ε u : ℚ} {S : Mesh.Row} {L : ℕ}
+  {tag : ℕ → ℕ} {pieces : ℕ → Mesh.Row} {ι : Type u_1} {X₁ X₂ : ι → ℕ} [DecidableEq ι]
+  (h : Shorten.Net H σ M F ε r m L b S tag pieces) (s : Shorten.Board n H σ) (o : Shorten.Barrier H σ M F ε r m u)
+  (tiny : 4 * ↑L * u < ↑b) (l : r < b) {T A B : Finset ι} (mat : Shorten.Matching T X₁ X₂ n) (a : A ⊆ T) (c : B ⊆ T)
+  (dis : Disjoint A B) (home : ∀ i ∈ A, X₁ i ∈ S) (e : ∀ i ∈ A, X₁ i < X₂ i) (link : ∀ i ∈ A, σ (X₁ i) = X₂ i)
+  (short : ∀ i ∈ B, Shorten.room k d * (X₂ i - X₁ i) < n) (size : d ≤ k)
+  (groups : (d * ((Finset.image tag S).card ^ 2 + 1)) ^ 2 ≤ k)
+  (cost : d * ((T \ (A ∪ B)).card + Shorten.sortingCost (Finset.image tag S).card k b r) ≤ 9 * n) :
+  Shorten.BoxPacking T X₁ X₂ M n d r k
+structure CycleLengths.Shorten.Roles (H : Mesh.Row) (σ : ℕ → ℕ) (M F : Mesh.Row) (ε : ℚ) (r m w L : ℕ) (u v : ℚ)
+  (P S : Mesh.Row) (tag : ℕ → ℕ) (pieces : ℕ → Mesh.Row) : Prop
+number of parameters: 15
+fields:
+  CycleLengths.Shorten.Roles.home : ∀ i ∈ S, i ∈ pieces (tag i)
+  CycleLengths.Shorten.Roles.safe : ∀ i ∈ S, σ i ∈ S ∧ Shorten.canUse H F σ i ∧ tag i ≠ tag (σ i)
+  CycleLengths.Shorten.Roles.patch : ∀ (a : ℕ), Shorten.Patch M m (pieces a)
+  CycleLengths.Shorten.Roles.apart : ∀ (a c : ℕ), a ≠ c → Shorten.remote r (pieces a) (pieces c)
+  CycleLengths.Shorten.Roles.role : ∀ (a : ℕ),
+      Shorten.DenseSide H ε L v (Shorten.part S tag a) ∨ Shorten.Solo H σ P (Shorten.part S tag a) ε r w L u v
+constructor:
+  CycleLengths.Shorten.Roles.mk {H : Mesh.Row} {σ : ℕ → ℕ} {M F : Mesh.Row} {ε : ℚ} {r m w L : ℕ} {u v : ℚ}
+    {P S : Mesh.Row} {tag : ℕ → ℕ} {pieces : ℕ → Mesh.Row} (home : ∀ i ∈ S, i ∈ pieces (tag i))
+    (safe : ∀ i ∈ S, σ i ∈ S ∧ Shorten.canUse H F σ i ∧ tag i ≠ tag (σ i))
+    (patch : ∀ (a : ℕ), Shorten.Patch M m (pieces a))
+    (apart : ∀ (a c : ℕ), a ≠ c → Shorten.remote r (pieces a) (pieces c))
+    (role :
+      ∀ (a : ℕ),
+        Shorten.DenseSide H ε L v (Shorten.part S tag a) ∨ Shorten.Solo H σ P (Shorten.part S tag a) ε r w L u v) :
+    Shorten.Roles H σ M F ε r m w L u v P S tag pieces
+CycleLengths.Shorten.Roles.network {H M F : Mesh.Row} {σ : ℕ → ℕ} {n r b m t : ℕ} {ε u v : ℚ} {S : Mesh.Row} {w L : ℕ}
+  {tag : ℕ → ℕ} {pieces : ℕ → Mesh.Row} {P : Mesh.Row} (q : Shorten.Roles H σ M F ε r m w L u v P S tag pieces)
+  (s : Shorten.Board n H σ) (ep : 0 ≤ ε) (sl : Shorten.Slack r w L t u v)
+  (p : 4 * Shorten.coefficient L * (4 * w + 2 + t) ≤ b) (z : 2 * v ≤ ↑b) :
+  ∃ R ⊆ S, (S \ R).card ≤ 24 * Shorten.coefficient L * Finset.card P ∧ Shorten.Net H σ M F ε r m L b R tag pieces
+structure CycleLengths.Shorten.Zoning (H : Mesh.Row) (σ : ℕ → ℕ) (M F : Mesh.Row) (r m : ℕ) (S : Mesh.Row)
+  (tag dest₀ : ℕ → ℕ) (pieces big : ℕ → Mesh.Row) : Prop
+number of parameters: 11
+fields:
+  CycleLengths.Shorten.Zoning.safe : ∀ i ∈ S, σ i ∈ S ∧ Shorten.canUse H F σ i ∧ dest₀ i ≠ dest₀ (σ i)
+  CycleLengths.Shorten.Zoning.home : ∀ i ∈ S, i ∈ pieces (tag i) ∧ pieces (tag i) ⊆ big (dest₀ i)
+  CycleLengths.Shorten.Zoning.fine : ∀ (a : ℕ), Shorten.Patch M m (pieces a)
+  CycleLengths.Shorten.Zoning.coarse : ∀ (c : ℕ), Shorten.Patch M m (big c)
+  CycleLengths.Shorten.Zoning.sep : ∀ (a c : ℕ), a ≠ c → Shorten.remote r (pieces a) (pieces c)
+  CycleLengths.Shorten.Zoning.far : ∀ (a c : ℕ), a ≠ c → Shorten.remote r (big a) (big c)
+constructor:
+  CycleLengths.Shorten.Zoning.mk {H : Mesh.Row} {σ : ℕ → ℕ} {M F : Mesh.Row} {r m : ℕ} {S : Mesh.Row}
+    {tag dest₀ : ℕ → ℕ} {pieces big : ℕ → Mesh.Row}
+    (safe : ∀ i ∈ S, σ i ∈ S ∧ Shorten.canUse H F σ i ∧ dest₀ i ≠ dest₀ (σ i))
+    (home : ∀ i ∈ S, i ∈ pieces (tag i) ∧ pieces (tag i) ⊆ big (dest₀ i))
+    (fine : ∀ (a : ℕ), Shorten.Patch M m (pieces a)) (coarse : ∀ (c : ℕ), Shorten.Patch M m (big c))
+    (sep : ∀ (a c : ℕ), a ≠ c → Shorten.remote r (pieces a) (pieces c))
+    (far : ∀ (a c : ℕ), a ≠ c → Shorten.remote r (big a) (big c)) : Shorten.Zoning H σ M F r m S tag dest₀ pieces big
+CycleLengths.Shorten.Zoning.reduce {H M F : Mesh.Row} {σ : ℕ → ℕ} {n r m : ℕ} {ε u v : ℚ} {S : Mesh.Row} {w L : ℕ}
+  {tag : ℕ → ℕ} {pieces : ℕ → Mesh.Row} {P : Mesh.Row} {big : ℕ → Mesh.Row} {dest₀ : ℕ → ℕ} {dense : ℕ → Prop} {K E : ℚ}
+  (z : Shorten.Zoning H σ M F r m S tag dest₀ pieces big) (s : Shorten.Board n H σ)
+  (o : Shorten.Barrier H σ M F ε r m u) (l : Shorten.Influx H σ w P S)
+  (good : ∀ (c : ℕ), dense c → Shorten.DenseSide H ε L v (Shorten.part S dest₀ c)) (k : 0 ≤ K)
+  (h :
+    ∀ a ∈ Shorten.offending S σ tag dest₀ dense,
+      Shorten.Contributes H (Shorten.entersD S σ dest₀ dense) L K v E (pieces a)) :
+  ∃ R ⊆ S,
+    ↑(S \ R).card ≤ 2 * Shorten.poolCost L w K v E (Finset.card P) (Shorten.offending S σ tag dest₀ dense).card ∧
+      Shorten.Roles H σ M F ε r m w L u v (P ∪ S \ R) R tag pieces
+CycleLengths.Shorten.Barrier.protect {H X Y Z A B M F : Mesh.Row} {σ : ℕ → ℕ} {n r m : ℕ} {ε u : ℚ} {w : ℕ}
+  (s : Shorten.Board n H σ) (o : Shorten.Barrier H σ M F ε r m u) (ep : 0 ≤ ε) (small : ε ≤ 1)
+  (sx : Shorten.Patch M m X) (sy : Shorten.Patch M m Y) (sz : Shorten.Patch M m Z) (xy : Shorten.remote r X Y)
+  (xz : Shorten.remote r X Z) (yz : Shorten.remote r Y Z) (az : ∀ i ∈ A, Shorten.castsTo H F σ X Z i)
+  (by' : ∀ i ∈ B, Shorten.castsTo H F σ X Y i) (gap : r ≤ w) (fl : ∀ x ∈ B, Shorten.flanked A σ r w x) :
+  Shorten.Protected H σ ε w u B
+CycleLengths.Shorten.Protected.credit {H X A : Mesh.Row} {σ : ℕ → ℕ} {n d : ℕ} {ε u v : ℚ} {S : Mesh.Row} {w L : ℕ}
+  (s : Shorten.Board n H σ) (p : Shorten.Protected H σ ε w u S) (live : S ⊆ Shorten.activeEnds H σ)
+  (dnt : Shorten.DenseSide H ε L v (Finset.image σ S))
+  (sep : ∀ x ∈ S, ∀ y ∈ S, Disjoint (Finset.Icc x y) (Shorten.band (σ x) (σ y))) (convex : Shorten.Solid X)
+  (inside' : S ⊆ X) (mass : 12 * w + 4 < Finset.card S) (loss : ((X ∩ A) \ S).card ≤ d) :
+  ∃ x ∈ S,
+    ∃ y ∈ S,
+      x + 2 * w < y ∧
+        ↑L * ↑(Finset.Icc x y ∩ A).card + ↑(X ∩ A).card ≤
+          ↑L * Shorten.pressure H ε (Finset.Icc x y) + Shorten.branchError L w d u v
+CycleLengths.Shorten.Protected.mixed {H X Y A B : Mesh.Row} {σ : ℕ → ℕ} {n d : ℕ} {ε η u v : ℚ} {S : Mesh.Row} {w L : ℕ}
+  {E : ℚ} (s : Shorten.Board n H σ) (p : Shorten.Protected H σ ε w u S) (ep : 0 ≤ ε) (live : S ⊆ Shorten.activeEnds H σ)
+  (dnt : Shorten.DenseSide H ε L v (Finset.image σ S))
+  (sep : ∀ x ∈ S, ∀ y ∈ S, Disjoint (Finset.Icc x y) (Shorten.band (σ x) (σ y))) (convex : Shorten.Solid X)
+  (sub : S ⊆ X) (mass : 12 * w + 4 < Finset.card S) (loss : ((X ∩ A) \ S).card ≤ d) (ch : Shorten.Disciplined X H S w η)
+  (ca : Shorten.Disciplined X A S w η) (cost : 2 * Shorten.branchError L w d u v ≤ ↑(X ∩ A).card) (trim : Y ⊆ X)
+  (count : Y ∩ B ⊆ X ∩ A) (bal : ↑(Finset.card Y) ≤ ↑L * Shorten.balance H Y + v)
+  (err : 6 * ↑L * η * ↑(Finset.card X) + 2 * ↑L * ↑(X \ Y).card ≤ E) : Shorten.Contributes H B L (2 * ↑L) v E Y
+CycleLengths.Shorten.Duplex.false_of_good {H X Y Z A B M F : Mesh.Row} {σ : ℕ → ℕ} {n r b m : ℕ} {ε u v : ℚ} {w L : ℕ}
+  {G : Mesh.Row} {C : ℕ} (s : Shorten.Board n H σ) (o : Shorten.Barrier H σ M F ε r m u)
+  (f : Shorten.Duplex H σ M F ε r m L v X Y Z A B) (ep : 0 ≤ ε) (z : r ≤ b) (limit : ↑L * (u + 2 * ↑w + 2) + 2 * v ≤ ↑b)
+  (ma : Shorten.avoidSize C w b < (A ∩ G).card) (mb : Shorten.avoidSize C w b < (B ∩ G).card)
+  (a : Shorten.Available A σ r w C G) (l : Shorten.Available B σ r w C G) : False
+CycleLengths.Shorten.Board.sample {H X : Mesh.Row} {σ : ℕ → ℕ} {n r h w : ℕ} {P : Mesh.Row} {C N Q : ℕ}
+  {col : ℕ → Mesh.Row} (s : Shorten.Board n H σ) (p : 0 < C) (q : 0 < Q) (width : Shorten.unitWidth n Q + h ≤ w)
+  (z : 0 < Finset.card X) (fit : X ⊆ Finset.range n) (solid : Shorten.Solid X)
+  (live : ∀ c < N, X ∩ col c ⊆ Shorten.activeEnds H σ) (outer : ∀ c < N, ∀ i ∈ X ∩ col c, σ i ∉ X ∩ col c)
+  (hh : Shorten.Disciplined X H (X \ P) h (1 / ↑C)) (cc : ∀ c < N, Shorten.Disciplined X (col c) (X \ P) h (1 / ↑C)) :
+  ∃ G ⊆ X, (X \ G).card ≤ (X ∩ P).card + Shorten.sideLoss N C Q r h ∧ Shorten.Sample H X G col σ C N r w
+structure CycleLengths.Shorten.Survey (H S R X G : Mesh.Row) (σ tag dest₀ : ℕ → ℕ) (a N L C r w b d : ℕ) (u v : ℚ) :
+  Prop
+number of parameters: 18
+fields:
+  CycleLengths.Shorten.Survey.sub : R ⊆ S
+  CycleLengths.Shorten.Survey.index : Shorten.Indexed X S tag a
+  CycleLengths.Shorten.Survey.solid : Shorten.Solid X
+  CycleLengths.Shorten.Survey.quota : Shorten.Quota X L C r w b d u v
+  CycleLengths.Shorten.Survey.lost : (X \ G).card ≤ d
+  CycleLengths.Shorten.Survey.stats : Shorten.Sample H X G (Shorten.paint S σ dest₀) σ C N r w
+  CycleLengths.Shorten.Survey.active : ∀ (c : ℕ),
+      Shorten.seen R σ tag dest₀ a c → c < N ∧ Shorten.activeColor C X (Shorten.paint S σ dest₀ c)
+constructor:
+  CycleLengths.Shorten.Survey.mk {H S R X G : Mesh.Row} {σ tag dest₀ : ℕ → ℕ} {a N L C r w b d : ℕ} {u v : ℚ}
+    (sub : R ⊆ S) (index : Shorten.Indexed X S tag a) (solid : Shorten.Solid X)
+    (quota : Shorten.Quota X L C r w b d u v) (lost : (X \ G).card ≤ d)
+    (stats : Shorten.Sample H X G (Shorten.paint S σ dest₀) σ C N r w)
+    (active : ∀ (c : ℕ), Shorten.seen R σ tag dest₀ a c → c < N ∧ Shorten.activeColor C X (Shorten.paint S σ dest₀ c)) :
+    Shorten.Survey H S R X G σ tag dest₀ a N L C r w b d u v
+CycleLengths.Shorten.Survey.pay {H X M F : Mesh.Row} {σ : ℕ → ℕ} {n r a b d m : ℕ} {ε u v : ℚ} {S : Mesh.Row} {w L : ℕ}
+  {tag : ℕ → ℕ} {pieces : ℕ → Mesh.Row} {R : Mesh.Row} {big : ℕ → Mesh.Row} {dest₀ : ℕ → ℕ} {dense : ℕ → Prop} {E : ℚ}
+  {G : Mesh.Row} {C N : ℕ} (q : Shorten.Survey H S R X G σ tag dest₀ a N L C r w b d u v)
+  (z : Shorten.Zoning H σ M F r m S tag dest₀ pieces big) (s : Shorten.Board n H σ)
+  (o : Shorten.Barrier H σ M F ε r m u) (ep : 0 ≤ ε) (small : ε ≤ 1)
+  (den : ∀ (c : ℕ), dense c → Shorten.DenseSide H ε L v (Shorten.part S dest₀ c))
+  (ha : a ∈ Shorten.offending R σ tag dest₀ dense) (trim : pieces a ⊆ X)
+  (bal : ↑(Finset.card (pieces a)) ≤ ↑L * Shorten.balance H (pieces a) + v)
+  (err : 6 * ↑L * (1 / ↑C) * ↑(Finset.card X) + 2 * ↑L * ↑(X \ pieces a).card ≤ E) (ve : 2 * v ≤ E) :
+  Shorten.Contributes H (Shorten.entersD R σ dest₀ dense) L (2 * ↑L) v E (pieces a)
+CycleLengths.Shorten.TestsOK.all_pay {H M F : Mesh.Row} {σ : ℕ → ℕ} {n r b d h m t : ℕ} {ε u v : ℚ} {S : Mesh.Row}
+  {w L : ℕ} {pieces : ℕ → Mesh.Row} {P : Mesh.Row} {big : ℕ → Mesh.Row} {dense : ℕ → Prop} {E : ℚ} {C N Q : ℕ}
+  {O : Mesh.Row} {Z₀ Q₁ : ℕ} (test : Shorten.TestsOK n N t C Z₀ Q Q₁ L r w b d h u v)
+  (z : Shorten.Zoning H σ M F r m S (Mesh.label n t) (Mesh.label n N) pieces big) (s : Shorten.Board n H σ)
+  (orig : S ⊆ O) (gap : 2 * C * (O \ S).card ≤ h)
+  (f : Mesh.Fine n t (2 * C) Q₁ (Shorten.pigment H O σ (Mesh.label n N) N) P) (o : Shorten.Barrier H σ M F ε r m u)
+  (ep : 0 ≤ ε) (small : ε ≤ 1) (cl : Shorten.Classified H S (Mesh.label n N) big dense ε L v)
+  (trim :
+    ∀ i ∈ S,
+      pieces (Mesh.label n t i) ⊆ Shorten.tileAt n t (Mesh.label n t i) ∧
+        (Shorten.tileAt n t (Mesh.label n t i) \ pieces (Mesh.label n t i)).card ≤ 2 * r)
+  (err : 6 * ↑L * (1 / ↑C) * ↑(Shorten.unitWidth n t) + 2 * ↑L * (2 * ↑r) ≤ E) (ve : 2 * v ≤ E) :
+  let R := Shorten.selected n N t C Q r d h S P σ (Mesh.label n N);
+  ∀ a ∈ Shorten.offending R σ (Mesh.label n t) (Mesh.label n N) dense,
+    Shorten.Contributes H (Shorten.entersD R σ (Mesh.label n N) dense) L (2 * ↑L) v E (pieces a)
+CycleLengths.Shorten.LongEnds.network {H U M F : Mesh.Row} {σ : ℕ → ℕ} {n r b d k h m t : ℕ} {ε u v : ℚ} {w L : ℕ}
+  {D P : Mesh.Row} {dense : ℕ → Prop} {E : ℚ} {C N Q : ℕ} {O : Mesh.Row} {Z₀ Q₁ q₀ h₀ w₀ b₀ : ℕ}
+  (l : Shorten.LongEnds n N H σ M F D O) (s : Shorten.Board n H σ) (o : Shorten.Barrier H σ M F ε r m u) (ep : 0 ≤ ε)
+  (small : ε ≤ 1) (lim : 4 * Shorten.unitWidth n N ≤ m) (ac : Shorten.Accounts H σ w₀ P O)
+  (cl : Shorten.Classified H O (Mesh.label n N) (Shorten.patches n N M r) dense ε L v)
+  (p : Shorten.auditScale q₀ L * Finset.card P ≤ 7 * n) (test : Shorten.TestsOK n N t C Z₀ Q Q₁ L r w b d h u v)
+  (cost : Shorten.FineCosts n N t C r h (Shorten.auditScale q₀ L) w₀ L v E)
+  (ord : Shorten.OrderCosts n t r b₀ k q₀ L w₀ h₀ u v)
+  (f : Mesh.Fine n t (2 * C) Q₁ (Shorten.pigment H O σ (Mesh.label n N) N) U)
+  (e : 4 * Shorten.auditScale q₀ L * Z₀ * Finset.card U ≤ n) :
+  ∃ R D,
+    q₀ * D.card ≤ n ∧
+      Shorten.Accounts H σ w₀ D R ∧ Shorten.Net H σ M F ε r m L b₀ R (Mesh.label n t) (Shorten.patches n t M r)
+CycleLengths.Shorten.Cal.coarse_stage {H M F : Mesh.Row} {σ : ℕ → ℕ} {n r x m : ℕ} {ε u : ℚ} {L : ℕ} {D : Mesh.Row}
+  {N q₀ Q₀ A₀ J₀ : ℕ} (s : Shorten.Board n H σ) (o : Shorten.Barrier H σ M F ε r m u) (ep : 0 < ε) (small : ε ≤ 1)
+  (lp : 0 < L) (ratio : 1 ≤ ↑L * Shorten.drift ε) (pp : 0 < Q₀) (hn : 0 < n) (two : ∃ j, N = 2 ^ j) (p : 0 < N)
+  (large : N ≤ n) (h : n ≤ J₀ * m) (lo : 8 * J₀ ≤ N) (z : 2 * Shorten.auditScale q₀ L * Finset.card M ≤ N)
+  (plan : Shorten.Cal.Menu N L (Shorten.auditScale q₀ L) q₀ Q₀ A₀) (a : A₀ * (r + 1 + x) ≤ n)
+  (u₀ : u ≤ 40 * (↑r + 1 + ↑x)) (f : Mesh.Fine n N (3 * L) Q₀ {Finset.range n \ H} D)
+  (bad : Shorten.auditScale q₀ L * Finset.card D ≤ n) (ex : Shorten.auditScale q₀ L * Finset.card F ≤ n)
+  (mid : Shorten.auditScale q₀ L * (Shorten.middle n N Q₀ H σ).card ≤ n) :
+  ∃ t b k,
+    0 < t ∧
+      k ≤ A₀ ∧
+        Shorten.OrderCosts n t r b k q₀ L (Shorten.unitWidth n Q₀) (2 * Shorten.unitWidth n Q₀) u
+            (Shorten.Cal.offset L (Shorten.unitWidth n Q₀)) ∧
+          ∃ R D,
+            q₀ * D.card ≤ n ∧
+              Shorten.Accounts H σ (Shorten.unitWidth n Q₀) D R ∧
+                Shorten.Net H σ M F ε r m L b R (Mesh.label n t) (Shorten.patches n t M r)
+CycleLengths.Shorten.lemma3_10 {ε : ℚ} (ep : 0 < ε) (small : ε ≤ 1) (q₀ J M₀ : ℕ) :
+  ∃ K,
+    0 < K ∧
+      ∀ (n r x m : ℕ),
+        K * (r + 1 + x) ≤ n + 1 →
+          n + 1 ≤ J * m →
+            ∀ (T : Mesh.Row) (f : ℕ → ℕ) (M : Finset ℕ),
+              Shorten.Arrows (n + 1) T f →
+                (∀ (i : ℕ), (Shorten.heads T f {i}).card ≤ r) →
+                  M.card ≤ M₀ → Shorten.Stalled n T f M ε x m → Shorten.Packed (n + 1) T f M q₀ r K
+def CycleLengths.Arrangement.Original : List ℕ → Shorten.LinksSet → ℕ → ℕ → Prop :=
+fun D E i j => (i + 1 < j ∨ j + 1 < i) ∧ Shorten.edge (Shorten.entry D i) (Shorten.entry D j) ∈ E
+def CycleLengths.Arrangement.Supplied : List ℕ →
+  Shorten.LinksSet →
+    Mesh.Row →
+      Finset Mesh.Row →
+        Finset Arrangement.Tile → (Arrangement.Tile → Mesh.Row) → (Arrangement.Tile → Mesh.Row) → Prop :=
+fun D E Y I A J K =>
+  (∀ X ∈ I, Arrangement.Witnesses D E Y X) ∧
+    ∀ i ∈ A, Arrangement.Witnesses D E Y (J i ∪ K i) ∧ ∃ x ∈ J i, ∃ y ∈ K i, Arrangement.Original D E x y
+structure CycleLengths.Arrangement.Drawn (D : List ℕ) (E : Shorten.LinksSet) (Y : Mesh.Row) (h : ℕ)
+  (I : Finset Mesh.Row) (A : Finset Arrangement.Tile) (J K : Arrangement.Tile → Mesh.Row) : Prop
+number of parameters: 8
+fields:
+  CycleLengths.Arrangement.Drawn.nested : Arrangement.NestedRows A J K Prod.fst
+  CycleLengths.Arrangement.Drawn.pair : ∀ i ∈ A,
+      Arrangement.Piece (D.length - 1) (J i) ∧
+        Arrangement.Piece (D.length - 1) (K i) ∧
+          Arrangement.Ahead (J i) (K i) ∧ Finset.card (J i) + Finset.card (K i) ≤ h
+  CycleLengths.Arrangement.Drawn.single : ∀ x ∈ I, Arrangement.Piece (D.length - 1) x ∧ Finset.card x ≤ h
+  CycleLengths.Arrangement.Drawn.unique : ∀ x ∈ I, ∀ y ∈ I, x ≠ y → Disjoint x y
+  CycleLengths.Arrangement.Drawn.separate : ∀ i ∈ A, ∀ x ∈ I, Disjoint x (J i) ∧ Disjoint x (K i)
+  CycleLengths.Arrangement.Drawn.cover : ∀ x ∈ Y, (∃ t ∈ I, x ∈ t) ∨ ∃ i ∈ A, x ∈ J i ∪ K i
+  CycleLengths.Arrangement.Drawn.supplied : Arrangement.Supplied D E Y I A J K
+constructor:
+  CycleLengths.Arrangement.Drawn.mk {D : List ℕ} {E : Shorten.LinksSet} {Y : Mesh.Row} {h : ℕ} {I : Finset Mesh.Row}
+    {A : Finset Arrangement.Tile} {J K : Arrangement.Tile → Mesh.Row} (nested : Arrangement.NestedRows A J K Prod.fst)
+    (pair :
+      ∀ i ∈ A,
+        Arrangement.Piece (D.length - 1) (J i) ∧
+          Arrangement.Piece (D.length - 1) (K i) ∧
+            Arrangement.Ahead (J i) (K i) ∧ Finset.card (J i) + Finset.card (K i) ≤ h)
+    (single : ∀ x ∈ I, Arrangement.Piece (D.length - 1) x ∧ Finset.card x ≤ h)
+    (unique : ∀ x ∈ I, ∀ y ∈ I, x ≠ y → Disjoint x y) (separate : ∀ i ∈ A, ∀ x ∈ I, Disjoint x (J i) ∧ Disjoint x (K i))
+    (cover : ∀ x ∈ Y, (∃ t ∈ I, x ∈ t) ∨ ∃ i ∈ A, x ∈ J i ∪ K i) (supplied : Arrangement.Supplied D E Y I A J K) :
+    Arrangement.Drawn D E Y h I A J K
+def CycleLengths.Arrangement.Traced : List ℕ → Shorten.LinksSet → Mesh.Row → ℕ → ℕ → ℕ → ℕ → Prop :=
+fun D E Y h j l g =>
+  ∃ A I J K,
+    I.card ≤ j ∧
+      A.card ≤ l ∧
+        (Finset.image Prod.fst A).card ≤ g ∧ Arrangement.LeavesZero A I J K ∧ Arrangement.Drawn D E Y h I A J K
+CycleLengths.Arrangement.supply_rows {n w t : ℕ} {A : Finset Arrangement.Tile} {Z T M : Mesh.Row} {f : ℕ → ℕ}
+  {C : ℕ → Arrangement.Tile} {L R : Arrangement.Tile → Mesh.Row} {U V : Shorten.BoxName → Mesh.Row}
+  {O : Shorten.BoxName → Bool} {p q : Shorten.BoxName → Arrangement.Rail} {D : List ℕ} {u : ℕ} {B S : Mesh.Row}
+  {I : Finset Mesh.Row} {J K : Arrangement.Tile → Mesh.Row} (v : Arrangement.Raw n w T f M Z C L R U V O)
+  (s : A ⊆ Finset.image C Z)
+  (y : Arrangement.WindowsFor n u T f B (Arrangement.held p q (Finset.image Prod.fst A)) A L R S I)
+  (b : Arrangement.Reordered D A L R J K (Arrangement.held p q (Finset.image Prod.fst A)))
+  (k : Shorten.Intact (n + 1) (Arrangement.held p q (Finset.image Prod.fst A)) D)
+  (g : Shorten.Reroute (Shorten.basePath n (Arrangement.wiring p q (Finset.image Prod.fst A))) D)
+  (skip : Arrangement.Skips T f)
+  (c : ∀ g ∈ Finset.image Prod.fst A, Arrangement.Clamp T f t A L R U V O g (p g) (q g)) :
+  let E := Arrangement.wiring p q (Finset.image Prod.fst A);
+  let Y := Arrangement.longKept Z C A ∪ S;
+  Arrangement.Supplied D (Shorten.arrowsE T f) (Arrangement.placed D (Arrangement.spare Y f E))
+    (Finset.image (Arrangement.placed D) I) A J K
+structure CycleLengths.Shorten.Replay (L N : List ℕ) (U X : Mesh.Row) (F : Shorten.LinksSet) : Prop
+number of parameters: 5
+fields:
+  CycleLengths.Shorten.Replay.rest : N.toFinset = L.toFinset \ X
+  CycleLengths.Shorten.Replay.path : ∀ {n : ℕ} {E : Shorten.LinksSet},
+      F ⊆ E → Shorten.Reroute (Shorten.basePath n E) L → Shorten.Reroute (Shorten.basePath n E) N
+  CycleLengths.Shorten.Replay.change : ∀ {n : ℕ} {E : Shorten.LinksSet} {L' : List ℕ},
+      F ⊆ E →
+        Shorten.Reroute (Shorten.basePath n E) L →
+          Shorten.Vary U L L' →
+            Shorten.Reroute (Shorten.basePath n E) L' →
+              ∃ N',
+                Shorten.Reroute (Shorten.basePath n E) N' ∧
+                  Shorten.Vary U N N' ∧ N'.length + L.length = L'.length + N.length
+constructor:
+  CycleLengths.Shorten.Replay.mk {L N : List ℕ} {U X : Mesh.Row} {F : Shorten.LinksSet}
+    (rest : N.toFinset = L.toFinset \ X)
+    (path :
+      ∀ {n : ℕ} {E : Shorten.LinksSet},
+        F ⊆ E → Shorten.Reroute (Shorten.basePath n E) L → Shorten.Reroute (Shorten.basePath n E) N)
+    (change :
+      ∀ {n : ℕ} {E : Shorten.LinksSet} {L' : List ℕ},
+        F ⊆ E →
+          Shorten.Reroute (Shorten.basePath n E) L →
+            Shorten.Vary U L L' →
+              Shorten.Reroute (Shorten.basePath n E) L' →
+                ∃ N',
+                  Shorten.Reroute (Shorten.basePath n E) N' ∧
+                    Shorten.Vary U N N' ∧ N'.length + L.length = L'.length + N.length) :
+    Shorten.Replay L N U X F
+CycleLengths.Shorten.Exchange.realize {m : ℕ} {L : List ℕ} {H : Shorten.LinksSet} {T M U X : Mesh.Row} {f : ℕ → ℕ}
+  (p : Shorten.Exchange m T f M X) (l : L.Nodup) (len : L.length = m + 1) (cl : Shorten.ClearCuts L U M)
+  (v : Shorten.Licensed L U T f H) : Shorten.Realized L U X H
+structure CycleLengths.Shorten.Current (n : ℕ) (T : Mesh.Row) (f : ℕ → ℕ) (M U D₀ R : Mesh.Row) (L : List ℕ)
+  (E : Shorten.LinksSet) (S : Mesh.Row) (z : ℕ) : Prop
+number of parameters: 11
+fields:
+  CycleLengths.Shorten.Current.path : Shorten.Reroute (Shorten.basePath n E) L
+  CycleLengths.Shorten.Current.arrows : E ⊆ Shorten.arrowsE T f
+  CycleLengths.Shorten.Current.sealed : Shorten.Sealed U D₀ E
+  CycleLengths.Shorten.Current.centers : M ⊆ L.toFinset
+  CycleLengths.Shorten.Current.sub : S ⊆ T
+  CycleLengths.Shorten.Current.live : Shorten.Present S f L
+  CycleLengths.Shorten.Current.outside : Shorten.Outlying U S f
+  CycleLengths.Shorten.Current.free : ∀ i ∈ S, Shorten.arrow f i ∉ E
+  CycleLengths.Shorten.Current.options : Shorten.KeepsOptions n (Shorten.arrowsE T f) U L R z
+constructor:
+  CycleLengths.Shorten.Current.mk {n : ℕ} {T : Mesh.Row} {f : ℕ → ℕ} {M U D₀ R : Mesh.Row} {L : List ℕ}
+    {E : Shorten.LinksSet} {S : Mesh.Row} {z : ℕ} (path : Shorten.Reroute (Shorten.basePath n E) L)
+    (arrows : E ⊆ Shorten.arrowsE T f) (sealed : Shorten.Sealed U D₀ E) (centers : M ⊆ L.toFinset) (sub : S ⊆ T)
+    (live : Shorten.Present S f L) (outside : Shorten.Outlying U S f) (free : ∀ i ∈ S, Shorten.arrow f i ∉ E)
+    (options : Shorten.KeepsOptions n (Shorten.arrowsE T f) U L R z) : Shorten.Current n T f M U D₀ R L E S z
+CycleLengths.Shorten.Current.exchange {n m : ℕ} {L : List ℕ} {E : Shorten.LinksSet} {T M U X R : Mesh.Row} {f : ℕ → ℕ}
+  {S D₀ P : Mesh.Row} {t δ z : ℕ} {ε : ℚ} (c : Shorten.Current n T f M U D₀ R L E S z) (sk : Arrangement.Skips T f)
+  (dis : Disjoint T P) (sub : M ⊆ D₀) (len : L.length = m + 1)
+  (q : Shorten.Exchange m (Arrangement.placed L S) (Shorten.retarget L f) (Arrangement.placed L D₀) X)
+  (cheap : Shorten.Cheap (Arrangement.placed L S) (Shorten.retarget L f) ε t δ X 4) :
+  ∃ N F Y,
+    Shorten.Current n T f M U D₀ R N F Y (z + Finset.card X) ∧
+      N.length + Finset.card X = L.length ∧
+        Finset.card F ≤ Finset.card E + 4 ∧ ↑(Shorten.score S P L) ≤ ↑(Shorten.score Y P N) + (2 + ε) * ↑(Finset.card X)
+structure CycleLengths.Shorten.Journey (n : ℕ) (T : Mesh.Row) (f : ℕ → ℕ) (M P : Mesh.Row) (s : Shorten.Stock) (ε : ℚ)
+  (t δ : ℕ) (L : List ℕ) (E : Shorten.LinksSet) (S : Mesh.Row) (z : ℕ) : Prop
+number of parameters: 13
+fields:
+  CycleLengths.Shorten.Journey.state : Shorten.Current n T f M s.used (Shorten.halo s) s.sums L E S z
+  CycleLengths.Shorten.Journey.length : L.length + z = s.row.length
+  CycleLengths.Shorten.Journey.cap : 2 * z ≤ n + 1 + 2 * δ
+  CycleLengths.Shorten.Journey.size : t * Finset.card E ≤ t * Finset.card s.allowed + 4 * z
+  CycleLengths.Shorten.Journey.pay : ↑(Finset.card T) + ↑(Finset.card P) ≤
+      ↑(Shorten.score S P L) + (2 + ε) * ↑z + ↑(Shorten.width T f s.used) + 2 * ↑(Finset.card s.allowed)
+  CycleLengths.Shorten.Journey.stops : ∃ W,
+      Shorten.Steps W z δ ∧ ∀ a ∈ W, ∀ b ∈ s.sums, a + b ∈ (Shorten.basePath n (Shorten.arrowsE T f)).savings
+constructor:
+  CycleLengths.Shorten.Journey.mk {n : ℕ} {T : Mesh.Row} {f : ℕ → ℕ} {M P : Mesh.Row} {s : Shorten.Stock} {ε : ℚ}
+    {t δ : ℕ} {L : List ℕ} {E : Shorten.LinksSet} {S : Mesh.Row} {z : ℕ}
+    (state : Shorten.Current n T f M s.used (Shorten.halo s) s.sums L E S z) (length : L.length + z = s.row.length)
+    (cap : 2 * z ≤ n + 1 + 2 * δ) (size : t * Finset.card E ≤ t * Finset.card s.allowed + 4 * z)
+    (pay :
+      ↑(Finset.card T) + ↑(Finset.card P) ≤
+        ↑(Shorten.score S P L) + (2 + ε) * ↑z + ↑(Shorten.width T f s.used) + 2 * ↑(Finset.card s.allowed))
+    (stops :
+      ∃ W, Shorten.Steps W z δ ∧ ∀ a ∈ W, ∀ b ∈ s.sums, a + b ∈ (Shorten.basePath n (Shorten.arrowsE T f)).savings) :
+    Shorten.Journey n T f M P s ε t δ L E S z
+CycleLengths.Shorten.Journey.advance {n : ℕ} {L : List ℕ} {E : Shorten.LinksSet} {T M X : Mesh.Row} {f : ℕ → ℕ}
+  {S P : Mesh.Row} {s : Shorten.Stock} {t δ z : ℕ} {ε : ℚ} (j : Shorten.Journey n T f M P s ε t δ L E S z)
+  (sk : Arrangement.Skips T f) (dis : Disjoint T P) (sub : M ⊆ Shorten.halo s) (limit : 2 * z < n + 1)
+  (q :
+    Shorten.Exchange (L.length - 1) (Arrangement.placed L S) (Shorten.retarget L f)
+      (Arrangement.placed L (Shorten.halo s)) X)
+  (cost : Shorten.Cheap (Arrangement.placed L S) (Shorten.retarget L f) ε t δ X 4) :
+  ∃ N F Y, Shorten.Journey n T f M P s ε t δ N F Y (z + Finset.card X)
+CycleLengths.Shorten.Sound.stop {n : ℕ} {T M : Mesh.Row} {f : ℕ → ℕ} {P : Mesh.Row} {s : Shorten.Stock} {t : ℕ} {ε : ℚ}
+  (v : Shorten.Sound n T f M s) (ar : Shorten.Arrows (n + 1) T f) (fit : M ⊆ Finset.range (n + 1))
+  (l : P ⊆ Finset.range (n + 1)) (dis : Disjoint T P) (sk : Arrangement.Skips T f) (ep : 0 ≤ ε) (tp : 0 < t) (δ : ℕ) :
+  ∃ L E S z,
+    Shorten.Journey n T f M P s ε t δ L E S z ∧
+      Shorten.Stalled (L.length - 1) (Arrangement.placed L S) (Shorten.retarget L f)
+        (Arrangement.placed L (Shorten.halo s)) ε t δ
+structure CycleLengths.Shorten.Landing (n : ℕ) (T : Mesh.Row) (f : ℕ → ℕ) (M P : Mesh.Row) (d r k₀ m : ℕ) (L : List ℕ)
+  (E : Shorten.LinksSet) (O : Mesh.Row) (τ : ℕ → ℕ) (z : ℕ) : Prop
+number of parameters: 14
+fields:
+  CycleLengths.Shorten.Landing.path : Shorten.Reroute (Shorten.basePath n E) L
+  CycleLengths.Shorten.Landing.arrows : E ⊆ Shorten.arrowsE T f
+  CycleLengths.Shorten.Landing.centers : M ⊆ L.toFinset
+  CycleLengths.Shorten.Landing.len : L.length = m + 1
+  CycleLengths.Shorten.Landing.near : n + 1 ≤ 4 * (m + 1)
+  CycleLengths.Shorten.Landing.save : m + z ≤ n
+  CycleLengths.Shorten.Landing.extra : d * (n - (m + z)) ≤ n + 1
+  CycleLengths.Shorten.Landing.size : d * Finset.card E ≤ 5 * (n + 1)
+  CycleLengths.Shorten.Landing.pay : d * (Finset.card T + Finset.card P) ≤
+      d * (Shorten.score O P L + 2 * z) + 4 * (n + 1)
+  CycleLengths.Shorten.Landing.early : z ≤
+      2 * ((Shorten.basePath n (Shorten.arrowsE T f)).savings ∩ Finset.range z).card + 2 * ((n + 1) / d)
+  CycleLengths.Shorten.Landing.fit : Shorten.Arrows (m + 1) O τ
+  CycleLengths.Shorten.Landing.cap : ∀ (i : ℕ), (Shorten.heads O τ {i}).card ≤ r
+  CycleLengths.Shorten.Landing.skip : Arrangement.Skips O τ
+  CycleLengths.Shorten.Landing.link : ∀ i ∈ O,
+      Shorten.edge (Shorten.entry L i) (Shorten.entry L (τ i)) ∈ Shorten.arrowsE T f
+  CycleLengths.Shorten.Landing.pack : Shorten.Packed (m + 1) O τ (Arrangement.placed L M) d r k₀
+constructor:
+  CycleLengths.Shorten.Landing.mk {n : ℕ} {T : Mesh.Row} {f : ℕ → ℕ} {M P : Mesh.Row} {d r k₀ m : ℕ} {L : List ℕ}
+    {E : Shorten.LinksSet} {O : Mesh.Row} {τ : ℕ → ℕ} {z : ℕ} (path : Shorten.Reroute (Shorten.basePath n E) L)
+    (arrows : E ⊆ Shorten.arrowsE T f) (centers : M ⊆ L.toFinset) (len : L.length = m + 1) (near : n + 1 ≤ 4 * (m + 1))
+    (save : m + z ≤ n) (extra : d * (n - (m + z)) ≤ n + 1) (size : d * Finset.card E ≤ 5 * (n + 1))
+    (pay : d * (Finset.card T + Finset.card P) ≤ d * (Shorten.score O P L + 2 * z) + 4 * (n + 1))
+    (early : z ≤ 2 * ((Shorten.basePath n (Shorten.arrowsE T f)).savings ∩ Finset.range z).card + 2 * ((n + 1) / d))
+    (fit : Shorten.Arrows (m + 1) O τ) (cap : ∀ (i : ℕ), (Shorten.heads O τ {i}).card ≤ r)
+    (skip : Arrangement.Skips O τ)
+    (link : ∀ i ∈ O, Shorten.edge (Shorten.entry L i) (Shorten.entry L (τ i)) ∈ Shorten.arrowsE T f)
+    (pack : Shorten.Packed (m + 1) O τ (Arrangement.placed L M) d r k₀) : Shorten.Landing n T f M P d r k₀ m L E O τ z
+CycleLengths.Shorten.landing_exists (d m₀ : ℕ) (hd : 8 ≤ d) :
+  ∃ k₀ ≥ m₀ + 1,
+    ∀ (n r : ℕ),
+      k₀ * (r + 1) ≤ n + 1 →
+        ∀ (T : Mesh.Row) (f : ℕ → ℕ) (M P : Finset ℕ),
+          Shorten.Arrows (n + 1) T f →
+            (∀ (i : ℕ), (Shorten.heads T f {i}).card ≤ r) →
+              Arrangement.Skips T f →
+                M ⊆ Finset.range (n + 1) →
+                  M.card ≤ m₀ →
+                    P ⊆ Finset.range (n + 1) →
+                      Disjoint T P → ∃ m L E O τ z, Shorten.Landing n T f M P d r k₀ m L E O τ z
+CycleLengths.Shorten.Reroute.overlay {n m : ℕ} {L D : List ℕ} {E F : Shorten.LinksSet}
+  (w : Shorten.Reroute (Shorten.basePath n E) L) (len : L.length = m + 1)
+  (v : Shorten.Reroute (Shorten.basePath m F) D) :
+  Shorten.Reroute (Shorten.basePath n (E ∪ Finset.image (Shorten.backEdge L) F)) (List.map (Shorten.entry L) D)
+CycleLengths.Shorten.savings_real.{u_1} {n : ℕ} {T : Mesh.Row} {f : ℕ → ℕ} {α : Type u_1} {Γ : SimpleGraph α}
+  {Q : Segment Γ n} (w : Shorten.Wired Q T f) : (Shorten.basePath n (Shorten.arrowsE T f)).savings ⊆ Q.savings
+structure CycleLengths.Shorten.Shortened (n : ℕ) (T : Mesh.Row) (f : ℕ → ℕ) (M P : Mesh.Row) (d r k₀ m k g : ℕ)
+  (N : List ℕ) (E : Shorten.LinksSet) (Y : Mesh.Row) : Prop
+number of parameters: 14
+fields:
+  CycleLengths.Shorten.Shortened.path : Shorten.Reroute (Shorten.basePath n E) N
+  CycleLengths.Shorten.Shortened.arrows : E ⊆ Shorten.arrowsE T f
+  CycleLengths.Shorten.Shortened.centers : M ⊆ N.toFinset
+  CycleLengths.Shorten.Shortened.few : d * Finset.card E ≤ 9 * (n + 1)
+  CycleLengths.Shorten.Shortened.loss : d * (Finset.card T + Finset.card P) ≤
+      d * (Shorten.score Y P N + 2 * (Shorten.dropped n N).card) + 178 * (n + 1)
+  CycleLengths.Shorten.Shortened.more : d * (Shorten.dropped n N).card ≤
+      d * (2 * ((Shorten.basePath n (Shorten.arrowsE T f)).savings ∩ Finset.range (Shorten.dropped n N).card).card) +
+        27 * (n + 1)
+  CycleLengths.Shorten.Shortened.order : m ≤ n ∧ n + 1 ≤ 8 * N.length
+  CycleLengths.Shorten.Shortened.low : d * k ≤ m + 1
+  CycleLengths.Shorten.Shortened.high : k ≤ k₀
+  CycleLengths.Shorten.Shortened.scale : Arrangement.SizeControl d m k r g
+  CycleLengths.Shorten.Shortened.rows : Arrangement.Traced N (Shorten.arrowsE T f) Y (2 * Arrangement.capacity m k r)
+      (44 * k) (3 * k) g
+constructor:
+  CycleLengths.Shorten.Shortened.mk {n : ℕ} {T : Mesh.Row} {f : ℕ → ℕ} {M P : Mesh.Row} {d r k₀ m k g : ℕ} {N : List ℕ}
+    {E : Shorten.LinksSet} {Y : Mesh.Row} (path : Shorten.Reroute (Shorten.basePath n E) N)
+    (arrows : E ⊆ Shorten.arrowsE T f) (centers : M ⊆ N.toFinset) (few : d * Finset.card E ≤ 9 * (n + 1))
+    (loss :
+      d * (Finset.card T + Finset.card P) ≤ d * (Shorten.score Y P N + 2 * (Shorten.dropped n N).card) + 178 * (n + 1))
+    (more :
+      d * (Shorten.dropped n N).card ≤
+        d * (2 * ((Shorten.basePath n (Shorten.arrowsE T f)).savings ∩ Finset.range (Shorten.dropped n N).card).card) +
+          27 * (n + 1))
+    (order : m ≤ n ∧ n + 1 ≤ 8 * N.length) (low : d * k ≤ m + 1) (high : k ≤ k₀)
+    (scale : Arrangement.SizeControl d m k r g)
+    (rows : Arrangement.Traced N (Shorten.arrowsE T f) Y (2 * Arrangement.capacity m k r) (44 * k) (3 * k) g) :
+    Shorten.Shortened n T f M P d r k₀ m k g N E Y
+CycleLengths.Shorten.shortening (d m₀ : ℕ) (hd : 48 ≤ d) :
+  ∃ k₀ ≥ m₀ + 1,
+    ∀ (n r : ℕ),
+      4 * (d * k₀) * (r + 1) ≤ n + 1 →
+        ∀ (T : Mesh.Row) (f : ℕ → ℕ) (M P : Finset ℕ),
+          Shorten.Arrows (n + 1) T f →
+            (∀ (i : ℕ), (Shorten.heads T f {i}).card ≤ r) →
+              Arrangement.Skips T f →
+                M ⊆ Finset.range (n + 1) →
+                  M.card ≤ m₀ →
+                    P ⊆ Finset.range (n + 1) →
+                      Disjoint T P → ∃ m k g N E Y, Shorten.Shortened n T f M P d r k₀ m k g N E Y
+structure CycleLengths.Shorten.Change.{v} {n : ℕ} {α : Type v} {Γ : SimpleGraph α} (Q : Segment Γ n) (T M P : Mesh.Row)
+  (f : ℕ → ℕ) (d t a : ℕ) (N : List ℕ) (E : Shorten.LinksSet) (Y : Mesh.Row) (h j l g : ℕ) : Prop
+number of parameters: 18
+fields:
+  CycleLengths.Shorten.Change.indexed : Shorten.Reroute (Shorten.basePath n E) N
+  CycleLengths.Shorten.Change.arrows : E ⊆ Shorten.arrowsE T f
+  CycleLengths.Shorten.Change.path : Shorten.Reroute Q N
+  CycleLengths.Shorten.Change.centers : M ⊆ N.toFinset
+  CycleLengths.Shorten.Change.retain : ∀ i ∈ P,
+      i ∈ N →
+        ∀ y ∈ M,
+          Arrangement.InnerEdge Q i y → Arrangement.Original N {Shorten.edge i y} (Shorten.pos N i) (Shorten.pos N y)
+  CycleLengths.Shorten.Change.few : Finset.card E ≤ (n + 1) / d
+  CycleLengths.Shorten.Change.loss : Finset.card T + Finset.card P ≤
+      Finset.card Y + (P ∩ N.toFinset).card + 2 * (Shorten.dropped n N).card + (n + 1) / d
+  CycleLengths.Shorten.Change.more : (Shorten.dropped n N).card ≤
+      2 * (Q.savings ∩ Finset.range (Shorten.dropped n N).card).card + (n + 1) / d
+  CycleLengths.Shorten.Change.order : n + 1 ≤ 8 * N.length
+  CycleLengths.Shorten.Change.counted : ∀ i ∈ Y, i < N.length ∧ i ≠ 0 ∧ Shorten.entry N i ∈ T
+  CycleLengths.Shorten.Change.rows : Arrangement.Traced N (Shorten.arrowsE T f) Y h j l g
+  CycleLengths.Shorten.Change.scheme : Arrangement.Excluding ⋯.path Y h j l g
+  CycleLengths.Shorten.Change.suitable : ∀ b ≤ j, ∀ c ≤ l, ∀ e ≤ g, Segment.suitable 2400 t a (N.length - 1) h b c e
+constructor:
+  CycleLengths.Shorten.Change.mk.{v} {n : ℕ} {α : Type v} {Γ : SimpleGraph α} {Q : Segment Γ n} {T M P : Mesh.Row}
+    {f : ℕ → ℕ} {d t a : ℕ} {N : List ℕ} {E : Shorten.LinksSet} {Y : Mesh.Row} {h j l g : ℕ}
+    (indexed : Shorten.Reroute (Shorten.basePath n E) N) (arrows : E ⊆ Shorten.arrowsE T f) (path : Shorten.Reroute Q N)
+    (centers : M ⊆ N.toFinset)
+    (retain :
+      ∀ i ∈ P,
+        i ∈ N →
+          ∀ y ∈ M,
+            Arrangement.InnerEdge Q i y → Arrangement.Original N {Shorten.edge i y} (Shorten.pos N i) (Shorten.pos N y))
+    (few : Finset.card E ≤ (n + 1) / d)
+    (loss :
+      Finset.card T + Finset.card P ≤
+        Finset.card Y + (P ∩ N.toFinset).card + 2 * (Shorten.dropped n N).card + (n + 1) / d)
+    (more : (Shorten.dropped n N).card ≤ 2 * (Q.savings ∩ Finset.range (Shorten.dropped n N).card).card + (n + 1) / d)
+    (order : n + 1 ≤ 8 * N.length) (counted : ∀ i ∈ Y, i < N.length ∧ i ≠ 0 ∧ Shorten.entry N i ∈ T)
+    (rows : Arrangement.Traced N (Shorten.arrowsE T f) Y h j l g) (scheme : Arrangement.Excluding path.path Y h j l g)
+    (suitable : ∀ b ≤ j, ∀ c ≤ l, ∀ e ≤ g, Segment.suitable 2400 t a (N.length - 1) h b c e) :
+    Shorten.Change Q T M P f d t a N E Y h j l g
+CycleLengths.Shorten.lemma3_3.{v} (d t a m₀ : ℕ) (dp : 0 < d) :
+  ∃ C,
+    0 < C ∧
+      ∀ (n r : ℕ),
+        C * (r + 1) ≤ n + 1 →
+          ∀ {α : Type v} {Γ : SimpleGraph α} (Q : Segment Γ n) (T M P : Mesh.Row) (f : ℕ → ℕ),
+            T ⊆ Finset.range (n + 1) →
+              (∀ i ∈ T, f i ∈ T) →
+                (∀ (i : ℕ), (Shorten.heads T f {i}).card ≤ r) →
+                  (∀ i ∈ T, Arrangement.InnerEdge Q i (f i)) →
+                    M ⊆ Finset.range (n + 1) →
+                      Finset.card M ≤ m₀ →
+                        P ⊆ Finset.range (n + 1) →
+                          Disjoint T P → ∃ N E Y h j l g, Shorten.Change Q T M P f d t a N E Y h j l g
+CycleLengths.Cutting.Closes.count.{v} {V : Type v} {G : SimpleGraph V} {n : ℕ} {Q : Segment G n} [Fintype V]
+  (o : Cutting.Closes Q) : Q.savings.card ≤ Cutting.small G (n + 1) + 1
+CycleLengths.Cutting.Closes.long.{v} {V : Type v} {G : SimpleGraph V} {n m u : ℕ} {Q : Segment G n} [Fintype V]
+  (o : Cutting.Closes Q) (sz : 2 ≤ m) (len : u + m = n + 1) : (Q.savings ∩ Finset.range u).card ≤ Cutting.large G m
+CycleLengths.Cutting.Seats.swing.{v} {V : Type v} {G : SimpleGraph V} {n m : ℕ} {Q : Segment G n} {Y W : Mesh.Row}
+  {p q : ℕ → ℕ} (v : Cutting.Seats Q Y W p q m) (o : Cutting.Closes Q) (s : Y ⊆ Finset.range (n + 1))
+  (nz : ∀ i ∈ W, p i ≠ 0) :
+  let R := (Cutting.front W p q).card;
+  let L := (Cutting.front W (Cutting.move n ∘ q) (Cutting.move n ∘ p)).card;
+  let b := (Cutting.rootSet W q).card;
+  (Cutting.front W (Cutting.move n ∘ p) (Cutting.move n ∘ q)).card = R + b ∧
+    (Cutting.front W q p).card = L + b ∧ Finset.card W = R + L + b
+CycleLengths.Cutting.both_cuts.{v} {V : Type v} {G : SimpleGraph V} {n m a t d h j l g : ℕ} {Q : Segment G n}
+  {Y W : Mesh.Row} {p q : ℕ → ℕ} [Fintype V] (rule : Cutting.CountRule m d t a) (size : Cutting.Fits t a n h j l g)
+  (o : Cutting.Closes Q) (hn : 0 < n) (v : Arrangement.Excluding Q Y h j l g) (w : Cutting.Seats Q Y W p q m)
+  (nz : ∀ i ∈ W, p i ≠ 0) :
+  ∃ R L,
+    Finset.card W = R + L + (Cutting.rootSet W q).card ∧
+      Finset.card Y + 2 * max (R + (Cutting.rootSet W q).card) L ≤ 6 * Cutting.small G (n + 1) + ((n + 1) / d + 6) ∧
+        Finset.card Y + 2 * max R (L + (Cutting.rootSet W q).card) ≤ 6 * Cutting.small G (n + 1) + ((n + 1) / d + 6)
+CycleLengths.Cutting.marked_cut.{v} {V : Type v} {G : SimpleGraph V} {n m a t d h j l g x y : ℕ} {Q : Segment G n}
+  {T M P Y : Mesh.Row} {f : ℕ → ℕ} {N : List ℕ} {E : Shorten.LinksSet} {q : ℕ → ℕ} [Fintype V] (dp : 0 < d)
+  (high : 12 * d ≤ n + 1) (len : 16 ≤ n + 1) (c : Cutting.Closes Q) (o : Cutting.OnPath Q T M P q m)
+  (rule : Cutting.CountRule m (2 * d) t a) (v : Shorten.Change Q T M P f (2 * d) t a N E Y h j l g)
+  (mass : n + 1 ≤ Finset.card T + Finset.card P + x + Finset.card M) (first : y ≤ (Cutting.rootSet P q).card + 1) :
+  MarkedData (n + 1) (spectrum G).card y x (Finset.card M) ((n + 1) / d)
+CycleLengths.Cutting.thresholds.{v} (m d : ℕ) (dp : 0 < d) : ∃ r₀ N₀, 0 < r₀ ∧ Cutting.Threshold m d r₀ N₀
+CycleLengths.Cutting.marked_estimates.{v} : MarkedEstimates
+CycleLengths.Cutting.transfer_nu.{v} {V : Type v} {G : SimpleGraph V} {n : ℕ} {C : RingOrder G (n + 1)} {N : List ℕ}
+  {E : Shorten.LinksSet} (v : Shorten.Reroute (Shorten.basePath n E) N) (u : Shorten.Reroute (Cutting.originalLine C) N)
+  (big : 15 ≤ n + 1) : ∃ A, C.Many A ∧ Segment.nu u.path.chords ≤ A.card + Finset.card E
+CycleLengths.Cutting.plain_cycle.{v} {V : Type v} {G : SimpleGraph V} {n : ℕ} {C : RingOrder G (n + 1)} {F : C.Forest}
+  [Fintype V] (d r a : ℕ) (dp : 0 < d) (w : Cutting.Threshold 0 d r a) (b : a ≤ n + 1)
+  (cap : ∀ i ∈ Stars.centres F, Stars.size F i ≤ (n + 1) / r) :
+  ∃ A, C.Many A ∧ PlainData (n + 1) (spectrum G).card A.card ((n + 1) / d)
+CycleLengths.Cutting.plain_estimates.{v} : PlainEstimates
+CycleLengths.lemma4_1.{u} : Stability
+CycleLengths.theorem2.{u} : Theorem2
+CycleLengths.both_theorems.{u} : Theorem1 ∧ Theorem2
+'CycleLengths.lemma4_1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CycleLengths.theorem2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CycleLengths.both_theorems' depends on axioms: [propext, Classical.choice, Quot.sound]
+def CycleLengths.Example.cellEdge : Finset ℕ → ℕ → ℕ → Prop :=
+fun D x y => x + 1 = y ∨ x + 3 = y ∧ ∃ a ∈ D, a ≤ x ∧ x ≤ a + 2
+structure CycleLengths.Example.Cells (D : Finset ℕ) (n : ℕ) : Prop
+number of parameters: 2
+fields:
+  CycleLengths.Example.Cells.zero : 0 ∈ D
+  CycleLengths.Example.Cells.fit : ∀ a ∈ D, a + 5 ≤ n
+  CycleLengths.Example.Cells.sep : ∀ a ∈ D, ∀ b ∈ D, a ≠ b → a + 5 ≤ b ∨ b + 5 ≤ a
+  CycleLengths.Example.Cells.full : ∀ i ≤ n, ∃ a ∈ D, a ≤ i ∧ i ≤ a + 5
+constructor:
+  CycleLengths.Example.Cells.mk {D : Finset ℕ} {n : ℕ} (zero : 0 ∈ D) (fit : ∀ a ∈ D, a + 5 ≤ n)
+    (sep : ∀ a ∈ D, ∀ b ∈ D, a ≠ b → a + 5 ≤ b ∨ b + 5 ≤ a) (full : ∀ i ≤ n, ∃ a ∈ D, a ≤ i ∧ i ≤ a + 5) :
+    Example.Cells D n
+def CycleLengths.Example.Exact : {n : ℕ} → SimpleGraph (Fin (n + 1)) → ℕ → Prop :=
+fun {n} G s =>
+  G.IsHamiltonian ∧
+    (∀ [inst : DecidableRel G.Adj], 3 ≤ G.minDegree) ∧
+      spectrum G = {4, 6} ∪ ladder (n + 1) s ∧ (spectrum G).card = s + 3
+CycleLengths.Example.cell_edges {i j x : ℕ} {D : Finset ℕ} (a : x ∈ D) (u : x ≤ i) (w : i < j) (b : j ≤ x + 5) :
+  Example.cellEdge D i j ↔ i % 2 ≠ j % 2 ∧ ¬(i = x ∧ j = x + 5)
+CycleLengths.Example.cycle_bound {n l r : ℕ} {h : ℕ → ℕ} {R : ℕ → ℕ → Prop} (b : Example.BoundedBlocks n r R)
+  (v : Example.Grade n R h) (s : h 0 = 0) (e : l ∈ spectrum (Example.graph n R)) :
+  4 ≤ l ∧ l ≤ r ∧ l % 2 = 0 ∨ h n + 1 ≤ l ∧ l ≤ n + 1 ∧ l % 2 = (h n + 1) % 2
+CycleLengths.Example.Cells.grade {n : ℕ} {D : Finset ℕ} (v : Example.Cells D n) :
+  Example.Grade n (Example.cellEdge D) (Example.level D)
+CycleLengths.Example.Cells.spectrum {n : ℕ} {D : Finset ℕ} (v : Example.Cells D n) (big : 15 ≤ n + 1) :
+  spectrum (Example.graph n (Example.cellEdge D)) = {4, 6} ∪ ladder (n + 1) D.card
+CycleLengths.Example.Cells.degree {n : ℕ} {D : Finset ℕ} [DecidableRel (Example.graph n (Example.cellEdge D)).Adj]
+  (v : Example.Cells D n) : 3 ≤ (Example.graph n (Example.cellEdge D)).minDegree
+CycleLengths.Example.any_contractions {n s : ℕ} {A : Finset ℕ} (hs : 6 ≤ s) (sub : A ⊆ Finset.range s)
+  (small : A.card ≤ 5) (size : n + 1 + A.card = 6 * s) :
+  ∃ p < s,
+    let B := Finset.image (shift s p) A;
+    B ⊆ Finset.range (s - 1) ∧
+      B.card = A.card ∧ Example.Exact (Example.graph n (Example.cellEdge (Example.bases B s))) s
+CycleLengths.Example.sharp_family (n : ℕ) (hs : 6 ≤ ceil6 n) :
+  ∃ G,
+    G.IsHamiltonian ∧
+      (∀ [inst : DecidableRel G.Adj], 3 ≤ G.minDegree) ∧
+        spectrum G = {4, 6} ∪ ladder n (ceil6 n) ∧ (spectrum G).card = ceil6 n + 3
+def CycleLengths.Example.bridge : ℕ → ℕ → ℕ → Prop :=
+fun r x y => x + 1 = y ∨ x < y ∧ y < 2 * r ∧ x % 2 ≠ y % 2 ∧ ¬(x = 0 ∧ y + 1 = 2 * r)
+CycleLengths.Example.bridge_size {n r : ℕ} (u : 6 ≤ r) (size : n + 1 = 2 * r + r ^ 2) :
+  Nat.card ↑(Example.graph n (Example.bridge r)).edgeSet = 2 * r ^ 2
+CycleLengths.Example.subdivision (r : ℕ) (u : 6 ≤ r) :
+  ∃ G,
+    G.IsHamiltonian ∧
+      Nat.card ↑G.edgeSet = 2 * r ^ 2 ∧
+        3 * (2 * r + r ^ 2) ≤ 2 * Nat.card ↑G.edgeSet ∧
+          (∀ l ∈ spectrum G, l ≤ 2 * r ∨ r ^ 2 + 4 ≤ l ∧ l ≤ r ^ 2 + 2 * r) ∧
+            r - 2 ≤ (spectrum G).card ∧ (spectrum G).card ≤ 4 * r
+CycleLengths.Example.average_example (r : ℕ) (u : 6 ≤ r) :
+  ∃ N,
+    r ^ 2 ≤ N ∧
+      ∃ G,
+        G.IsHamiltonian ∧
+          3 * N ≤ 2 * Nat.card ↑G.edgeSet ∧ (spectrum G).card ≤ 4 * N.sqrt ∧ N.sqrt ≤ 2 * (spectrum G).card
+'CycleLengths.Example.sharp_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CycleLengths.Example.subdivision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CycleLengths.Example.average_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CycleLengths.prescribed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CycleLengths.spacing_prescribed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CycleLengths.Shorten.lemma3_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CycleLengths.Segment.lemma3_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure CycleLengths.Arrangement.Blanks (n h : ℕ) (F B : Finset Mesh.Row) : Prop
+number of parameters: 4
+fields:
+  CycleLengths.Arrangement.Blanks.cover : Finset.range (n + 1) ⊆ (F ∪ B).biUnion id
+  CycleLengths.Arrangement.Blanks.part : ∀ x ∈ B, Arrangement.Piece n x ∧ Finset.card x ≤ h
+  CycleLengths.Arrangement.Blanks.apart : ∀ x ∈ B, ∀ y ∈ B, x ≠ y → Disjoint x y
+  CycleLengths.Arrangement.Blanks.clear : ∀ x ∈ B, ∀ y ∈ F, Disjoint x y
+  CycleLengths.Arrangement.Blanks.small : B.card * h ≤ 5 * (n + 1) + 4 * F.card * h
+constructor:
+  CycleLengths.Arrangement.Blanks.mk {n h : ℕ} {F B : Finset Mesh.Row}
+    (cover : Finset.range (n + 1) ⊆ (F ∪ B).biUnion id) (part : ∀ x ∈ B, Arrangement.Piece n x ∧ Finset.card x ≤ h)
+    (apart : ∀ x ∈ B, ∀ y ∈ B, x ≠ y → Disjoint x y) (clear : ∀ x ∈ B, ∀ y ∈ F, Disjoint x y)
+    (small : B.card * h ≤ 5 * (n + 1) + 4 * F.card * h) : Arrangement.Blanks n h F B
+def CycleLengths.Arrangement.localChord : List ℕ →
+  Finset Mesh.Row →
+    Finset Arrangement.Tile → (Arrangement.Tile → Mesh.Row) → (Arrangement.Tile → Mesh.Row) → ℕ × ℕ → Prop :=
+fun D I A J K e =>
+  ∃ x < D.length,
+    ∃ y < D.length,
+      (x + 1 < y ∨ y + 1 < x) ∧
+        Arrangement.sameUnit I A J K x y ∧ e = Shorten.edge (Shorten.entry D x) (Shorten.entry D y)
+def CycleLengths.Arrangement.sameUnit : Finset Mesh.Row →
+  Finset Arrangement.Tile → (Arrangement.Tile → Mesh.Row) → (Arrangement.Tile → Mesh.Row) → ℕ → ℕ → Prop :=
+fun I A J K x y => (∃ X ∈ I, x ∈ X ∧ y ∈ X) ∨ ∃ i ∈ A, x ∈ J i ∪ K i ∧ y ∈ J i ∪ K i
+def CycleLengths.Arrangement.Partitioned : List ℕ → Shorten.LinksSet → Mesh.Row → ℕ → ℕ → ℕ → Prop :=
+fun D E Y h t a =>
+  ∃ R ⊆ E,
+    ∃ I A J K,
+      Arrangement.Drawn D R Y h I A J K ∧
+        (∀ e ∈ R, Arrangement.localChord D I A J K e) ∧
+          (Arrangement.intervals I A J K).biUnion id = Finset.range D.length ∧
+            Segment.suitable 24000 t a (D.length - 1) h I.card A.card (Finset.image Prod.fst A).card
+CycleLengths.Arrangement.fill_blanks {n h : ℕ} {F : Finset Mesh.Row} (v : ∀ x ∈ F, Arrangement.Piece n x) (p : 0 < h)
+  (s : h ≤ n + 1) : ∃ B, Arrangement.Blanks n h F B
+CycleLengths.Arrangement.Drawn.complete {h t a : ℕ} {Y : Mesh.Row} {I : Finset Mesh.Row} {A : Finset Arrangement.Tile}
+  {J K : Arrangement.Tile → Mesh.Row} {D : List ℕ} {E : Shorten.LinksSet} (v : Arrangement.Drawn D E Y h I A J K)
+  (p : 0 < t) (s : Segment.suitable 2400 t a (D.length - 1) h I.card A.card (Finset.image Prod.fst A).card)
+  (d : 0 < D.length) :
+  ∃ B,
+    Arrangement.Drawn D E Y h (I ∪ B) A J K ∧
+      (Arrangement.intervals (I ∪ B) A J K).biUnion id = Finset.range D.length ∧
+        Segment.suitable 24000 t a (D.length - 1) h (I ∪ B).card A.card (Finset.image Prod.fst A).card
+CycleLengths.Arrangement.Drawn.restrict {h : ℕ} {Y : Mesh.Row} {I : Finset Mesh.Row} {A : Finset Arrangement.Tile}
+  {J K : Arrangement.Tile → Mesh.Row} {D : List ℕ} {E : Shorten.LinksSet} (v : Arrangement.Drawn D E Y h I A J K)
+  (d : 0 < D.length) : ∃ R ⊆ E, (∀ e ∈ R, Arrangement.localChord D I A J K e) ∧ Arrangement.Drawn D R Y h I A J K
+CycleLengths.Shorten.Change.complete.{v} {α : Type v} {Γ : SimpleGraph α} {n : ℕ} {Q : Segment Γ n} {T M P Y : Mesh.Row}
+  {N : List ℕ} {E H : Shorten.LinksSet} {f : ℕ → ℕ} {d t a h j l g : ℕ}
+  (c : Shorten.Change Q T M P f d t a N E Y h j l g) (sub : Shorten.arrowsE T f ⊆ H) (p : 0 < t) :
+  E ⊆ H ∧ Arrangement.Partitioned N H Y h t a
+CycleLengths.Shorten.lemma3_3_full.{v} (d t a m₀ : ℕ) (dp : 0 < d) (tp : 0 < t) :
+  ∃ C,
+    0 < C ∧
+      ∀ (n r : ℕ),
+        C * (r + 1) ≤ n + 1 →
+          ∀ {α : Type v} {Γ : SimpleGraph α} (Q : Segment Γ n) (T M P : Mesh.Row) (H : Shorten.LinksSet),
+            T ⊆ Finset.range (n + 1) →
+              (∀ i ∈ T, ∃ j ∈ T, Shorten.edge i j ∈ H ∧ Arrangement.InnerEdge Q i j) →
+                (∀ (j : ℕ), {i ∈ T | Shorten.edge i j ∈ H}.card ≤ r) →
+                  M ⊆ Finset.range (n + 1) →
+                    Finset.card M ≤ m₀ →
+                      P ⊆ Finset.range (n + 1) →
+                        Disjoint T P →
+                          ∃ f N E Y h j l g,
+                            Shorten.Change Q T M P f d t a N E Y h j l g ∧ E ⊆ H ∧ Arrangement.Partitioned N H Y h t a
+'CycleLengths.Shorten.lemma3_3_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+def CycleLengths.HasLength.{u_1} : {V : Type u_1} → SimpleGraph V → ℕ → Prop :=
+fun {V} G k => ∃ x p, p.IsCycle ∧ p.length = k
+def CycleLengths.spectrum.{u_1} : {V : Type u_1} → SimpleGraph V → [inst : Fintype V] → Finset ℕ :=
+fun {V} G [Fintype V] => Finset.filter (HasLength G) (Finset.range (Fintype.card V + 1))
+def CycleLengths.through.{u} : {V : Type u} → [inst : Fintype V] → SimpleGraph V → V → V → Finset ℕ :=
+fun {V} [Fintype V] G x y => {k ∈ spectrum G | ∃ z p, p.IsCycle ∧ p.length = k ∧ s(x, y) ∈ p.edges}
+def CycleLengths.ceil6 : ℕ → ℕ :=
+fun n => (n + 5) / 6
+def CycleLengths.SquareRootBounds : ℕ → ℕ → Finset ℕ → Prop :=
+fun D n A =>
+  (∃ x, 1 ≤ x ∧ ceilRoot n ≤ D * (A ∩ Finset.Ico x (x + ceilRoot n)).card) ∧
+    ∃ B ⊆ A, ceilRoot n ≤ D * B.card ∧ ∀ i ∈ B, ∀ j ∈ B, i < j → i + ceilRoot n ≤ j
+def CycleLengths.Segment.Piece.{u_1} : {V : Type u_1} →
+  {G : SimpleGraph V} → {n : ℕ} → Segment G n → ℕ → ℕ → ℕ → (ℕ → Prop) → Prop :=
+fun {V} {G} {n} P a b k R => ∃ p, p.IsPath ∧ p.length = k ∧ ∀ x ∈ p.support, ∃ i ≤ n, R i ∧ P.v i = x
+def CycleLengths.Segment.savings.{u_1} : {V : Type u_1} → {G : SimpleGraph V} → {n : ℕ} → Segment G n → Finset ℕ :=
+fun {V} {G} {n} P => {t ∈ Finset.range (n + 1) | ∃ k, k + t = n ∧ P.Piece 0 n k fun x => True}
+def CycleLengths.RingOrder.Many.{u_1} : {V : Type u_1} →
+  {G : SimpleGraph V} → {n : ℕ} → RingOrder G n → Finset Arc → Prop :=
+fun {V} {G} {n} C A => Packing n A ∧ ∀ i ∈ A, C.Valid i ∧ wt i = 1
+def CycleLengths.ladder : ℕ → ℕ → Finset ℕ :=
+fun n m => Finset.image (fun i => n - 2 * i) (Finset.range (m + 1))
+structure CycleLengths.Raise.TilingZ (P : Finset (Finset ℤ)) (c : ℤ) (w y : ℕ) : Prop
+number of parameters: 4
+fields:
+  CycleLengths.Raise.TilingZ.union : ∀ (x : ℤ), x ∈ P.biUnion id ↔ ∃ p ∈ Finset.Ico (y - w) y, x = c - ↑p
+  CycleLengths.Raise.TilingZ.dis : (↑P).PairwiseDisjoint id
+  CycleLengths.Raise.TilingZ.int : ∀ H ∈ P, ∃ a b, ∀ (x : ℤ), x ∈ H ↔ a ≤ x ∧ x < b
+constructor:
+  CycleLengths.Raise.TilingZ.mk {P : Finset (Finset ℤ)} {c : ℤ} {w y : ℕ}
+    (union : ∀ (x : ℤ), x ∈ P.biUnion id ↔ ∃ p ∈ Finset.Ico (y - w) y, x = c - ↑p) (dis : (↑P).PairwiseDisjoint id)
+    (int : ∀ H ∈ P, ∃ a b, ∀ (x : ℤ), x ∈ H ↔ a ≤ x ∧ x < b) : Raise.TilingZ P c w y
+def CycleLengths.Raise.creditZ : Set ℤ → Finset ℤ → ℕ :=
+fun S H => max (Raise.hitsZ S H) (H.card - 3 * min (Raise.holesZ S H 0) (Raise.holesZ S H 1))
+CycleLengths.Raise.lemma3_8_integer.{u_1} {S : Set ℤ} {X : Mesh.Row} {ι : Type u_1} {I : Finset ι} {z : ι → ℕ}
+  {E : ι → Mesh.Row} {M D L e K m W Q y : ℕ} {J : Mesh.Row} {β : ℚ} [NeZero M]
+  (p : Raise.Prepared M D L e K m β J X W Q y I z E) (c : ℤ)
+  (cover : ∀ i ∈ Raise.attainable M β J X W Q y I z E, c + 1 - ↑y + ↑i ∈ S) :
+  ∃ P,
+    Raise.TilingZ P c W y ∧
+      P.card ≤ K ∧
+        ↑(Raise.mass J X I E) ≤ ↑(∑ H ∈ P, Raise.creditZ S H) + ↑(Finset.card J - W) + (Raise.loss D m β + β) * ↑W
+CycleLengths.Arrangement.RegularData.full.{u} {n k g : ℕ} {M Y : Mesh.Row} {D : List ℕ} {E : Shorten.LinksSet} {d r : ℕ}
+  {T W : Mesh.Row} {f : ℕ → ℕ} (v : Arrangement.RegularData n k r T f M D W Y E g)
+  (s : Arrangement.SizeControl d n k r g) (p : 0 < d) :
+  ∃ R ⊆ Shorten.arrowsE T f,
+    ∃ I A J K,
+      Arrangement.Drawn D R (Arrangement.placed D Y) (2 * Arrangement.capacity n k r) I A J K ∧
+        (∀ e ∈ R, Arrangement.localChord D I A J K e) ∧
+          (Arrangement.intervals I A J K).biUnion id = Finset.range D.length ∧
+            I.card + 2 * A.card ≤ 255 * k ∧
+              (Finset.image Prod.fst A).card ≤ g ∧
+                2 * Arrangement.capacity n k r ≤ Shorten.unitWidth (3 * (n + 1)) (k / 2)
+def CycleLengths.counts : ℕ → Set ℕ :=
+fun n => {m | ∃ G, G.IsHamiltonian ∧ (∀ [inst : DecidableRel G.Adj], 3 ≤ G.minDegree) ∧ (spectrum G).card = m}
+CycleLengths.linear_real.{u} :
+  ∃ c,
+    0 < c ∧
+      ∀ (V : Type u) [inst : Fintype V] [inst_1 : DecidableEq V] (G : SimpleGraph V) [inst_2 : DecidableRel G.Adj],
+        G.IsHamiltonian →
+          3 ≤ G.minDegree →
+            c * ↑(Fintype.card V) ≤ ↑(spectrum G).card ∧
+              ∀ (x y : V), G.Adj x y → c * ↑(Fintype.card V) ≤ ↑(through G x y).card
+CycleLengths.exact_minimum : ∃ N, ∀ n ≥ N, IsLeast (counts n) ((n + 5) / 6 + 3)
+'CycleLengths.theorem1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CycleLengths.linear_real' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CycleLengths.exact_minimum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CycleLengths.Raise.lemma3_8_integer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CycleLengths.Arrangement.RegularData.full' depends on axioms: [propext, Classical.choice, Quot.sound]
