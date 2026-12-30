@@ -82,7 +82,7 @@ def full():
             env = dict(os.environ, PYTHONUTF8="1")
             with (ARTIFACTS / "verification.log").open("w", encoding="utf-8") as log:
                 proc = subprocess.Popen(
-                    ["lake", "env", sys.executable, "-u", str(work / "verify.py")],
+                    ["lake", "env", sys.executable, "scripts/lake_env.py", str(work / "verify.py")],
                     cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                     encoding="utf-8", env=env)
                 for line in proc.stdout:
