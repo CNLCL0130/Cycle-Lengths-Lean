@@ -17,9 +17,9 @@ This repository accompanies *A sharp bound on the number of cycle lengths in Ham
 
 ## Source provenance
 
-The 349 proof modules, root, toolchain, Lake configuration and verification inputs preserve their original bytes. [Original digests](verification/original.sha256) cover these files and the archived verification outputs. The [wrapper](scripts/verify.py) maps the relocated verification files back to their original names in a fresh temporary directory. The English documentation, Chinese guide, dependency lock, verification wrapper are publication materials. The [integrity manifest](SHA256SUMS) covers every tracked file except itself.
+The 349 proof modules, root, toolchain, Lake configuration and verification inputs preserve their original bytes. [Original digests](verification/original.sha256) cover these files and the archived verification outputs. The [wrapper](scripts/verify.py) maps the relocated verification files back to their original names in a fresh temporary directory. The English documentation, Chinese guide, dependency lock, repository workflow and wrapper are publication materials. The [integrity manifest](SHA256SUMS) covers every tracked file except itself.
 
-The archived results describe the source verification with Lean 4.19.0 and mathlib v4.19.0.
+The archived results describe the source verification with Lean 4.19.0 and mathlib v4.19.0. Each GitHub Actions run records its own outcome. The [workflow](.github/workflows/lean.yml) runs the hash, reachability, compilation, statement, axiom and replay checks. Its logs are available in the `lean-verification` artifact for that run.
 
 ## Trust boundary
 

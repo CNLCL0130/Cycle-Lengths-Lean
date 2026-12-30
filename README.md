@@ -47,7 +47,7 @@ lake exe cache get
 python3 scripts/verify.py
 ```
 
-The full check compiles the library from source in a temporary directory, audits the declarations and replays the proof constants. It writes a fresh log and status under `.verification/`. Set `LYZ_JOBS=1` to reduce parallelism. For a library build alone, run `lake build`.
+The full check compiles the library from source in a temporary directory, audits the declarations and replays the proof constants. It writes a fresh log and status under `.verification/`. Set `LYZ_JOBS=1` to reduce parallelism. For a library build alone, run `lake build`. The [workflow](.github/workflows/lean.yml) runs on pushes and pull requests to main and on manual dispatch.
 
 ## Scope and trust
 
